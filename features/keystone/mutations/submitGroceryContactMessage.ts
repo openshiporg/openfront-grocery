@@ -40,6 +40,8 @@ export async function submitGroceryContactMessage(_root: unknown, { data }: { da
   if (!topic) throw publicError('Choose what your message is about.');
   if (orderNumber === null || (orderNumber && !/^\d{1,10}$/.test(orderNumber))) throw publicError('Enter the order number as digits, for example 1024, or leave it blank.');
   if (message.length < 10 || message.length > 5000) throw publicError('Write a message of 10 to 5,000 characters.');
+  // The help form is for shoppers writing about their order; web links are how unsolicited sales messages arrive.
+  if (/(https?:\/\/|\bwww\.)/i.test(message)) throw publicError('Remove the web link from your message, then send it again. Describe the item or give your order number instead.');
 
   const store = await publicStore(context);
   // Per actor and per sender address, never one store-wide bucket: one caller
