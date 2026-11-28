@@ -114,8 +114,8 @@ export async function HomePage() {
   const header = (
     <div className="flex flex-col">
       <h1 className="text-lg font-semibold md:text-2xl">Dashboard</h1>
-      {enhancedLists.length > 0 && (
-        <p className="text-muted-foreground">{enhancedLists.length} Models</p>
+      {enhancedLists.length > 0 && workPages.length === 0 && (
+        <p className="text-muted-foreground">{enhancedLists.length} tables</p>
       )}
     </div>
   )
@@ -154,12 +154,14 @@ export async function HomePage() {
             </div>
           </div>
         )}
-        <div className="mb-4">
-          <h2 className="tracking-wide uppercase font-medium mb-2 text-muted-foreground text-sm">
-            Data Models
-          </h2>
-          
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 md:gap-4">
+        {/* Staff open on their work pages; the record tables stay one tap away, closed, when work pages exist. */}
+        <details className="group mb-4" open={workPages.length === 0}>
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl border bg-background px-4 py-2.5 text-sm font-medium shadow-xs [&::-webkit-details-marker]:hidden">
+            <span>All records <span className="font-normal text-muted-foreground">· {enhancedLists.length} tables</span></span>
+            <span className="text-xs text-muted-foreground group-open:hidden">Show</span>
+            <span className="hidden text-xs text-muted-foreground group-open:inline">Hide</span>
+          </summary>
+          <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 md:gap-4">
             {enhancedLists.map((list: any) => (
               <ListCard
                 key={list.key}
@@ -169,7 +171,7 @@ export async function HomePage() {
               />
             ))}
           </div>
-        </div>
+        </details>
       </div>
     </PageContainer>
   )
