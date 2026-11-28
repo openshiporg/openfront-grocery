@@ -116,12 +116,12 @@ export default function PickupOperationsClient({ slots, parkingSpots, occupiedSp
         {visibleWaiting.length === 0 ? (
           <PlatformEmptyState compact icon={Car} title="No one is waiting" description={search ? 'No curbside arrivals match the search.' : 'Checked-in customers appear here with their spot and vehicle.'} />
         ) : (
-          <div className="grid gap-3 p-4 sm:grid-cols-2 md:p-5 2xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 md:p-5 2xl:grid-cols-3">
             {visibleWaiting.map((order) => {
               const metadata = order.metadata || {};
               const busy = isPending && pendingKey === `handoff-${order.id}`;
               return (
-                <article key={order.id} className="flex flex-col gap-3 rounded-lg border bg-background p-4 shadow-xs">
+                <article key={order.id} className="flex min-w-0 flex-col gap-3 rounded-lg border bg-background p-4 shadow-xs">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-base font-semibold tabular-nums">#{order.displayId}</p>
