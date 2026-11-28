@@ -144,9 +144,9 @@ export function PlatformMetricGrid({
         const tone = metric.tone || 'default';
         const body = (
           <>
-            <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-              <span className={`size-1.5 shrink-0 rounded-full ${metricDotTone[tone]}`} aria-hidden="true" />
-              <span className="truncate">{metric.label}</span>
+            <p className="flex items-start gap-1.5 text-xs font-medium leading-4 text-muted-foreground">
+              <span className={`mt-[5px] size-1.5 shrink-0 rounded-full ${metricDotTone[tone]}`} aria-hidden="true" />
+              <span className="min-w-0 lg:truncate">{metric.label}</span>
               {metric.href ? <ArrowRight className="ml-auto size-3.5 opacity-0 transition-opacity group-hover/metric:opacity-100" aria-hidden="true" /> : null}
             </p>
             <div className={`mt-1.5 text-xl font-semibold tracking-tight tabular-nums md:text-2xl ${metricValueTone[tone]}`}>{metric.value}</div>

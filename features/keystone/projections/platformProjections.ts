@@ -330,7 +330,7 @@ export async function groceryPlatformDelivery(_root: unknown, args: DeliveryProj
   const slotPaging = pageArgs({ ...args, page: args.slotPage ?? 1 });
   const search = base.search;
   const orderNumber = /^#?(\d{1,9})$/.exec(search);
-  const slotWindowStart = zonedStartOfDateKey(zonedDateKeyOffset(new Date(), store.timezone, -1), store.timezone);
+  const slotWindowStart = zonedStartOfDateKey(zonedDateKeyOffset(new Date(), store.timezone, 0), store.timezone);
 
   const routeSearch: any = search ? { OR: [
     { driver: { OR: [{ name: { contains: search, mode: 'insensitive' } }, { email: { contains: search, mode: 'insensitive' } }] } },
@@ -442,7 +442,7 @@ export async function groceryPlatformPickup(_root: unknown, args: PickupProjecti
   const slotPaging = pageArgs({ ...args, page: args.slotPage ?? 1 });
   const search = base.search;
   const orderNumber = /^#?(\d{1,9})$/.exec(search);
-  const slotWindowStart = zonedStartOfDateKey(zonedDateKeyOffset(new Date(), store.timezone, -1), store.timezone);
+  const slotWindowStart = zonedStartOfDateKey(zonedDateKeyOffset(new Date(), store.timezone, 0), store.timezone);
 
   // Queue predicates on the order's pickup state, in SQL so arrivals can be ordered by check-in time.
   const queueParams: unknown[] = [store.id];

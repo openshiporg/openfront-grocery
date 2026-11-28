@@ -34,7 +34,7 @@ export default function UrbanProductCard({ product, eager = false }: { product: 
       </Link>
       {product.organicCertified ? <p className="mt-0.5 text-xs text-[var(--sf-ink-muted)]">Organic</p> : null}
       {!product.inStock ? <p className="mt-0.5 text-[0.75rem] font-medium text-[var(--sf-ink-muted)]">Out of stock</p> : null}
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-1 gap-y-1.5 pt-2">
+      <div className="mt-auto flex items-end justify-between gap-x-1 pt-2">
         <p className="min-w-0 leading-tight">
           <span className="text-[0.9375rem] font-semibold tabular-nums text-[var(--sf-accent-hover)] lg:text-[0.8125rem] lg:text-[var(--sf-ink)]">{formatMoney(product.price)}</span>
           <span className="hidden text-xs text-[var(--sf-ink-muted)] sm:inline"> /{unit === 'each' ? 'ea' : unit}</span>

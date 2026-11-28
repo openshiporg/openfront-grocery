@@ -269,7 +269,7 @@ export default function DeliveryOperationsClient({ slots, routes, readyOrders, d
                         <p className="text-sm font-medium">{formatCalendarDate(slot.date)} · <span className="tabular-nums">{slot.startTime}–{slot.endTime}</span></p>
                         <p className="text-xs text-muted-foreground tabular-nums">{slot.currentBookings} of {slot.capacity} booked · {pressure}%</p>
                       </div>
-                      <PlatformStatusBadge status={slot.isActive ? 'active' : 'closed'} label={slot.isActive ? 'Live' : 'Closed'} />
+                      <PlatformStatusBadge status={slot.isActive ? 'active' : 'closed'} label={slot.isActive ? 'Open' : 'Closed'} />
                     </div>
                     <PlatformMeter value={slot.currentBookings} max={slot.capacity} label={`Slot utilization ${pressure}%`} />
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
