@@ -18,7 +18,7 @@ import {
   platformSelect,
   type PlatformSearchParams,
 } from '@/features/platform/components/PlatformPrimitives';
-import { formatCalendarDate } from '@/features/platform/lib/format';
+import { formatCalendarDate, formatWindowCode } from '@/features/platform/lib/format';
 import { PlatformTime } from '@/features/platform/components/PlatformTime';
 import { createDeliveryRouteFromReadyOrders, updateDeliveryRouteStatus, updateDeliverySlotState } from '@/features/platform/delivery/actions';
 import { DeliveryStopForm, type DeliveryStopRecord } from './DeliveryStopForm';
@@ -202,7 +202,7 @@ export default function DeliveryOperationsClient({ slots, routes, readyOrders, d
                       className={`inline-flex h-8 items-center gap-2 rounded-md border px-2.5 text-xs font-medium transition-colors ${active ? 'border-foreground bg-foreground text-background' : 'bg-background hover:bg-muted'}`}
                     >
                       <CalendarClock className="size-3.5" aria-hidden="true" />
-                      {day === 'Unscheduled' ? day : formatCalendarDate(day)} · <span className="capitalize">{window.replaceAll('_', ' ')}</span>
+                      {day === 'Unscheduled' ? day : formatCalendarDate(day)} · <span>{formatWindowCode(window)}</span>
                       <span className={`rounded-full px-1.5 text-xs tabular-nums ${active ? 'bg-background/20' : 'bg-muted'}`}>{group.orders.length}</span>
                     </button>
                   );
@@ -332,7 +332,7 @@ export default function DeliveryOperationsClient({ slots, routes, readyOrders, d
                   <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                     <div className="min-w-0 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-sm font-semibold capitalize">{route.timeWindow.replaceAll('_', ' ')}</h3>
+                        <h3 className="text-sm font-semibold">{formatWindowCode(route.timeWindow)}</h3>
                         <PlatformStatusBadge status={route.status} />
                         <span className="font-mono text-xs text-muted-foreground">Route …{route.id.slice(-6)}</span>
                       </div>

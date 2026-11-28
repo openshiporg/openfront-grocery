@@ -56,6 +56,12 @@ const LEGACY_WINDOWS: Record<string, [string, string]> = {
   time_14_16: ['14:00', '16:00'], time_16_18: ['16:00', '18:00'], time_18_20: ['18:00', '20:00'],
 };
 
+/** A route or order window code such as `time_18_20` in the wording staff read on a clock: 6–8pm. */
+export function formatWindowCode(code?: string | null, fallback = 'Window not recorded') {
+  const range = LEGACY_WINDOWS[code || ''];
+  return range ? formatSlotRange(range[0], range[1]) : code ? code.replaceAll('_', ' ') : fallback;
+}
+
 /**
  * The customer's booked promise. Orders snapshot the exact slot (Store-local date and wall-clock
  * times) in metadata; the legacy two-hour enum is only a fallback for orders without that snapshot.
