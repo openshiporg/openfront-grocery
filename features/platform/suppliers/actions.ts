@@ -32,3 +32,35 @@ export async function updateSupplierMinimumAction(_previous: SupplierFieldState,
   revalidatePath('/dashboard/platform/suppliers');
   return { ok: true, error: null, message: `Minimum order saved as ${formatMoney(response.data.updateSupplierMinimumOrder.minimumOrderCents, currencyCode)}.`, value };
 }
+
+export type SupplierFormValues = { name: string; contactName: string; email: string; phone: string; deliveryDays: string[] };
+export type SupplierFormState = { ok: boolean; error: string | null; message: string | null; values?: SupplierFormValues };
+
+const DELIVERY_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+
+/**
+ * Add or edit a supplier's contact details and delivery days through the Supplier list
+ * (Store scope and the supplier permission are enforced there). Payment terms and the
+ * minimum order keep their own saves above.
+ */
+export async function saveSupplierAction(_previous: SupplierFormState, formData: FormData): Promise<SupplierFormState> {
+  const id = String(formData.get('id') || '');
+  const values: SupplierFormValues = {
+    name: String(formData.get('name') || '').trim(),
+    contactName: String(formData.get('contactName') || '').trim(),
+    email: String(formData.get('email') || '').trim(),
+    phone: String(formData.get('phone') || '').trim(),
+    deliveryDays: DELIVERY_DAYS.filter((day) => formData.getAll('deliveryDays').map(String).includes(day)),
+  };
+  const fail = (error: string): SupplierFormState => ({ ok: false, error, message: null, values });
+  if (!values.name || values.name.length > 120) return fail('Enter a supplier name of up to 120 characters.');
+  if (values.contactName.length > 120) return fail('Keep the contact name under 120 characters.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email) || values.email.length > 254) return fail('Enter the supplier’s email address, for example orders@supplier.com.');
+  if (values.phone && (!/^[0-9+()\-. ]{7,40}$/.test(values.phone))) return fail('Enter the phone number with digits, spaces, brackets, + or -.');
+  const response = id
+    ? await keystoneClient<any>('mutation($id:ID!,$data:SupplierUpdateInput!){ updateSupplier(where:{id:$id},data:$data){ id name } }', { id, data: values }, { cache: 'no-store' })
+    : await keystoneClient<any>('mutation($data:SupplierCreateInput!){ createSupplier(data:$data){ id name } }', { data: values }, { cache: 'no-store' });
+  if (!response.success) return fail(response.error || 'The supplier could not be saved.');
+  revalidatePath('/dashboard/platform/suppliers');
+  return { ok: true, error: null, message: id ? `Saved ${values.name}.` : `Added ${values.name}.`, values: id ? values : undefined };
+}

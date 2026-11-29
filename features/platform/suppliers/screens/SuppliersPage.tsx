@@ -1,6 +1,6 @@
 import { PlatformPageLinks } from '@/features/platform/components/PlatformPageLinks';
 import Link from 'next/link';
-import { ExternalLink, Factory, FileText, Mail, Phone, ShoppingCart } from 'lucide-react';
+import { Factory, FileText, Mail, Pencil, Phone, Plus, ShoppingCart } from 'lucide-react';
 import {
   PlatformCellLabel,
   PlatformChip,
@@ -26,6 +26,8 @@ import { formatMoney } from '@/features/platform/lib/format';
 import { platformProjections } from '@/features/platform/lib/platformProjections';
 import { parsePageParam } from '@/features/platform/lib/pageParams';
 import { SupplierCommercialTerms } from '../components/SupplierCommercialTerms';
+import { SupplierForm } from '../components/SupplierForm';
+import { PlatformDisclosure } from '@/features/platform/components/PlatformForm';
 
 const PATH = '/dashboard/platform/suppliers';
 const rowGrid = 'md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_6rem_7rem_7.5rem] md:items-center md:gap-3';
@@ -60,6 +62,12 @@ export async function SuppliersPage({ searchParams }: { searchParams?: Promise<P
         { label: 'No linked products', value: counts.no_products, note: 'Link products to order from this supplier', tone: counts.no_products ? 'warning' : 'default', href: platformHref(PATH, params, { filter: 'no_products' }) },
       ]} /> : null}
 
+      {loadError ? null : (
+        <PlatformDisclosure icon={Plus} title="Add a supplier" description="Contact details and delivery days. Set payment terms and the minimum order once it is added.">
+          <SupplierForm />
+        </PlatformDisclosure>
+      )}
+
       {loadError ? <PlatformErrorState description={loadError} retryHref={PATH} /> : (
         <PlatformSurface
           icon={Factory}
@@ -84,7 +92,7 @@ export async function SuppliersPage({ searchParams }: { searchParams?: Promise<P
             resultCount={data?.pagination.collections.suppliers?.total ?? suppliers.length}
           />
           {suppliers.length === 0 ? (
-            <PlatformEmptyState icon={Factory} title="No matching suppliers" description="Reset the filters, or add a supplier." action={<Link href="/dashboard/suppliers/create" className={platformButton('secondary', 'sm')}>Add supplier</Link>} />
+            <PlatformEmptyState icon={Factory} title="No matching suppliers" description="Reset the filters, or add a supplier above." />
           ) : (
             <>
               <PlatformListHeader className={rowGrid}>
@@ -126,9 +134,11 @@ export async function SuppliersPage({ searchParams }: { searchParams?: Promise<P
                           <p className="text-xs font-medium text-muted-foreground">Actions</p>
                           <SupplierCommercialTerms supplierId={supplier.id} paymentTerms={supplier.paymentTerms} minimumOrderCents={supplier.minimumOrderCents} currencyCode={currencyCode} />
                           <Link href={platformHref('/dashboard/platform/purchasing', {}, { supplier: supplier.id, filter: 'all' })} className={platformButton('secondary', 'sm', 'justify-start')}><FileText aria-hidden="true" />View purchase orders</Link>
-                          <Link href={`/dashboard/suppliers/${supplier.id}`} className={platformButton('ghost', 'sm', 'justify-start')}><ExternalLink aria-hidden="true" />Edit supplier</Link>
                         </div>
                       </div>
+                      <PlatformDisclosure className="mt-4" icon={Pencil} title="Edit supplier" description="Name, contact, email, phone and delivery days.">
+                        <SupplierForm supplier={supplier} />
+                      </PlatformDisclosure>
                     </PlatformDetails>
                   );
                 })}
