@@ -44,6 +44,6 @@ export default async function FulfillmentPage() {
         </div>
       </section>;
     })}</div>
-    <p className="text-sm leading-6 text-[var(--sf-ink-muted)]">Already ordered? <Link href="/account/orders" className="font-semibold text-[var(--sf-ink)] underline underline-offset-4">View your order</Link> for its confirmed details, or <Link href="/order-access" className="font-semibold text-[var(--sf-ink)] underline underline-offset-4">find a guest order</Link>.</p>
+    <p className="text-sm leading-6 text-[var(--sf-ink-muted)]">Already ordered? <Link href="/account/orders" className="inline-flex min-h-11 items-center font-semibold text-[var(--sf-ink)] underline underline-offset-4">View your order</Link> for its confirmed details, or <Link href="/order-access" className="inline-flex min-h-11 items-center font-semibold text-[var(--sf-ink)] underline underline-offset-4">find a guest order</Link>.</p>
   </UrbanContainer></UrbanPageShell>;
 }
