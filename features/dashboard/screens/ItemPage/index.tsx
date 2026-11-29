@@ -7,6 +7,7 @@ import { getItemAction } from '../../actions/getItemAction'
 import { getListByPath } from '../../actions/getListByPath'
 import { getAdminMetaAction, getItemValidationAction } from '../../actions'
 import { notFound } from 'next/navigation'
+import { recordScreenRefusal } from '../../components/DashboardNotice'
 import { ItemPageClient } from './ItemPageClient'
 
 interface ItemPageParams {
@@ -26,6 +27,9 @@ export async function ItemPage({ params }: ItemPageParams) {
   if (!list) {
     notFound()
   }
+
+  const refusal = await recordScreenRefusal(listKey, 'item', itemId)
+  if (refusal) return refusal
 
   // Fetch item data with cache options
   const cacheOptions = {

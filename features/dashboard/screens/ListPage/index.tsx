@@ -10,6 +10,7 @@ import { getAdminMetaAction } from '../../actions'
 import { buildOrderByClause } from '../../lib/buildOrderByClause'
 import { buildWhereClause } from '../../lib/buildWhereClause'
 import { notFound } from 'next/navigation'
+import { recordScreenRefusal } from '../../components/DashboardNotice'
 import { ListPageClient } from './ListPageClient'
 
 interface PageProps {
@@ -34,6 +35,9 @@ export async function ListPage({ params, searchParams }: PageProps) {
   if (!list) {
     notFound()
   }
+
+  const refusal = await recordScreenRefusal(listKeyParam, 'list')
+  if (refusal) return refusal
 
   // Parse search params
   const currentPage = parseInt(searchParamsObj.page?.toString() || '1', 10) || 1

@@ -4,6 +4,7 @@
  */
 
 import { notFound } from 'next/navigation'
+import { recordScreenRefusal } from '../../components/DashboardNotice'
 import { CreatePageClient } from './CreatePageClient'
 import { getListByPath } from '../../actions/getListByPath'
 
@@ -22,6 +23,9 @@ export async function CreatePage({ params }: CreatePageParams) {
   if (!list) {
     notFound()
   }
+
+  const refusal = await recordScreenRefusal(listKey, 'create')
+  if (refusal) return refusal
 
   return <CreatePageClient listKey={listKey} list={list} />
 }

@@ -44,6 +44,7 @@ import { dismissOnboarding } from '@/features/platform/onboarding/actions/onboar
 import { platformNavGroups, platformStandaloneItems, getPlatformNavItemsWithBasePath } from '@/features/platform/lib/navigation'
 import { useDashboard } from '../context/DashboardProvider'
 import { visiblePlatformItems, visibleSidebarLists } from '../lib/sidebarAccess'
+import { canOpenAllRecords } from '../lib/recordAccess'
 
 interface User {
   id: string;
@@ -91,6 +92,7 @@ export function Sidebar({ adminMeta, user, onOpenDialog }: SidebarProps) {
   )
 
   // Convert lists to sidebar links format
+  const showRecords = canOpenAllRecords(user as any)
   const modelLinks = visibleSidebarLists(listsArray as any[], user).map((list: any) => ({
     title: list.label,
     href: `/dashboard/${list.path}`
@@ -268,8 +270,8 @@ export function Sidebar({ adminMeta, user, onOpenDialog }: SidebarProps) {
           </SidebarMenu>
         </SidebarGroup>
 
-        {/* Models */}
-        <SidebarGroup>
+        {/* Record tables: only for whoever sets the store up */}
+        {showRecords ? <SidebarGroup>
           <SidebarGroupLabel>Models</SidebarGroupLabel>
           <SidebarMenu className="group-has-[[data-collapsible=icon]]/sidebar-wrapper:hidden">
             <Collapsible
@@ -355,7 +357,7 @@ export function Sidebar({ adminMeta, user, onOpenDialog }: SidebarProps) {
               </SidebarMenuItem>
             </DropdownMenu>
           </SidebarMenu>
-        </SidebarGroup>
+        </SidebarGroup> : null}
       </SidebarContent>
       
       <SidebarFooter>

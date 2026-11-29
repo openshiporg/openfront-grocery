@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { PageContainer } from '../../components/PageContainer'
 import { getAdminMetaAction, getListCounts, getAuthenticatedUser } from '../../actions'
 import { getPlatformNavItemsWithBasePath } from '@/features/platform/lib/navigation'
+import { canOpenAllRecords } from '../../lib/recordAccess'
 import { cn } from '@/lib/utils'
 
 interface ListCardProps {
@@ -96,6 +97,7 @@ export async function HomePage() {
   // orders and tasks, not on tables); the raw data models stay below for managers who need them.
   const userResponse = await getAuthenticatedUser()
   const role = userResponse.success ? (userResponse.data as any)?.authenticatedItem?.role : null
+  const showRecords = canOpenAllRecords({ role })
   const workPages = role ? getPlatformNavItemsWithBasePath('/dashboard', role) : []
   const adminMeta = adminMetaResponse.data
   const lists = adminMeta?.lists || []
@@ -155,7 +157,7 @@ export async function HomePage() {
           </div>
         )}
         {/* Staff open on their work pages; the record tables stay one tap away, closed, when work pages exist. */}
-        <details className="group mb-4" open={workPages.length === 0}>
+        {showRecords ? <details className="group mb-4" open={workPages.length === 0}>
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl border bg-background px-4 py-2.5 text-sm font-medium shadow-xs [&::-webkit-details-marker]:hidden">
             <span>All records <span className="font-normal text-muted-foreground">· {enhancedLists.length} tables</span></span>
             <span className="text-xs text-muted-foreground group-open:hidden">Show</span>
@@ -171,7 +173,7 @@ export async function HomePage() {
               />
             ))}
           </div>
-        </details>
+        </details> : null}
       </div>
     </PageContainer>
   )
