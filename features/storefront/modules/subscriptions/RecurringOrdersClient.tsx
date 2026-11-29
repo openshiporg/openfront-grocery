@@ -28,11 +28,13 @@ export function RecurringOrdersClient({ subscriptions, runs, products, loyalty, 
       } catch (cause) { setError(cause instanceof Error ? cause.message : 'The request could not be completed. Please try again.'); }
     });
   }
+  // The rewards card shows once the store runs a programme, or while a shopper still holds points or rewards.
+  const showRewards = Boolean(loyalty?.program || loyalty?.redeemablePoints || (loyalty?.rewards || []).length);
   return <div className="space-y-10" aria-busy={pending || basket.busy}>
     {error ? <p role="alert" className="sf-note">{error}</p> : null}
     {message ? <p role="status" className="rounded-[var(--sf-radius-md)] bg-[var(--sf-sage-light)] px-4 py-3 text-sm font-medium text-[var(--sf-sage)]">{message}</p> : null}
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-      <section aria-labelledby="rewards-title" className="sf-dark space-y-4 rounded-[28px] p-6 sm:p-8">
+    <div className={`grid items-start gap-5 ${showRewards ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]' : ''}`}>
+      {showRewards ? <section aria-labelledby="rewards-title" className="sf-dark space-y-4 rounded-[28px] p-6 sm:p-8">
         <h2 id="rewards-title" className="text-lg font-bold">Rewards</h2>
         <p><span className="block font-[family-name:var(--sf-font-display)] text-[3.5rem] font-extrabold leading-none tracking-[-0.05em] tabular-nums">{loyalty?.redeemablePoints || 0}</span><span className="text-sm text-[var(--sf-header-ink-muted)]">available points</span></p>
         {loyalty?.refundDebt ? <p className="text-sm text-[var(--sf-header-ink-muted)]">{loyalty.refundDebt} points from returned purchases will offset future earnings.</p> : null}
@@ -41,7 +43,7 @@ export function RecurringOrdersClient({ subscriptions, runs, products, loyalty, 
           <form onSubmit={event => submit(event, true)} className="flex flex-wrap gap-2"><input name="points" required type="number" min={loyalty.program.minimumRedemptionPoints} max={loyalty.redeemablePoints} step="1" aria-label="Points to exchange" placeholder={`${loyalty.program.minimumRedemptionPoints}+ points`} className={`${field} max-w-[10rem]`} /><button disabled={pending || basket.busy || loyalty.redeemablePoints < loyalty.program.minimumRedemptionPoints} className="inline-flex min-h-12 items-center rounded-full bg-[var(--sf-tag)] px-5 text-sm font-semibold text-[var(--sf-tag-ink)] disabled:bg-[var(--sf-header-2)] disabled:text-[var(--sf-header-ink-muted)]">Exchange for a reward</button></form>
         </> : <p className="text-sm text-[var(--sf-header-ink-muted)]">Rewards are not active for this store.</p>}
         {(loyalty?.rewards || []).length ? <ul className="space-y-2 border-t border-[var(--sf-header-2)] pt-4">{(loyalty?.rewards || []).map((reward: any) => <li key={reward.id} className="flex flex-wrap items-center gap-2 text-sm"><code className="rounded border border-dashed border-[var(--sf-header-ink-muted)] px-2 py-1 font-[family-name:var(--sf-font-mono)] font-semibold">{reward.couponCode}</code><span className="text-[var(--sf-header-ink-muted)]">{money(reward.discountCents)} off a basket of at least {money(reward.discountCents)} · one use on your account</span></li>)}</ul> : null}
-      </section>
+      </section> : null}
       <section aria-labelledby="create-recurring-title" className="sf-panel space-y-4 p-6 sm:p-8">
         <div><h2 id="create-recurring-title" className="sf-subtitle">Create a recurring basket</h2><p className="mt-1.5 text-sm leading-6 text-[var(--sf-ink-muted)]">On each scheduled date, we prepare your item in an empty basket. Review current prices, choose pickup or delivery, and approve payment at checkout.</p></div>
         <form onSubmit={event => submit(event)} className="grid gap-4 sm:grid-cols-2"><input type="hidden" name="action" value="create" />
