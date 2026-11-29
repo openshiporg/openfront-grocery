@@ -526,9 +526,10 @@ export async function groceryPlatformInventory(_root: unknown, args: ProjectionP
   // Lot search covers what the screen offers: lot number, location, product and supplier.
   const soon = new Date(now.getTime() + 7 * 86_400_000);
   const lotViews: Record<string, any> = {
-    attention: { OR: [{ expirationDate: { lte: soon } }, { quantityRemaining: 0 }] },
-    expired: { expirationDate: { lte: now } },
-    expiring: { expirationDate: { gt: now, lte: soon } },
+    // A lot needs attention while it still holds stock: an emptied or written-off lot is finished work and stays under Empty.
+    attention: { expirationDate: { lte: soon }, quantityRemaining: { gt: 0 } },
+    expired: { expirationDate: { lte: now }, quantityRemaining: { gt: 0 } },
+    expiring: { expirationDate: { gt: now, lte: soon }, quantityRemaining: { gt: 0 } },
     empty: { quantityRemaining: 0 },
   };
   const lotSearch = pagination.search ? { OR: [

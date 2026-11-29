@@ -93,7 +93,7 @@ export async function InventoryPage({ searchParams }: { searchParams?: Promise<P
               <PlatformEmptyState
                 icon={Boxes}
                 title={filter === 'attention' && !q ? 'No lots need attention' : 'No matching lots'}
-                description={filter === 'attention' && !q ? 'No lot is expired, expiring within 7 days, or empty.' : 'Reset filters, or receive stock through Purchasing.'}
+                description={filter === 'attention' && !q ? 'No lot with stock is expired or expiring within 7 days.' : 'Reset filters, or receive stock through Purchasing.'}
                 action={<PlatformLinkButton href={platformHref(PATH, {}, { filter: 'all' })} size="sm">Show all lots</PlatformLinkButton>}
               />
             ) : (
