@@ -30,7 +30,7 @@ export function CatalogImportPanel() {
           <PlatformField label="Source system"><input className={platformInput} name="sourceSystem" required maxLength={100} placeholder="Supplier catalog" disabled={pending} /></PlatformField>
           <PlatformField label="Source batch ID" hint="Use a distinct batch ID for each chunk."><input className={`${platformInput} font-mono`} name="sourceBatchId" required maxLength={150} placeholder="2026-09-05-part-001" disabled={pending} /></PlatformField>
         </div>
-        <PlatformField label="CSV content" hint={<>Header: <code className="font-mono">{header}</code></>}><textarea className={`${platformTextarea} min-h-40 font-mono text-xs`} name="csv" required maxLength={1_000_000} defaultValue={`${header}\nAPPLE-LB,Measured apples,299,lb,weight,,,`} disabled={pending} /></PlatformField>
+        <PlatformField label="CSV content" hint={<>Header: <code className="font-mono">{header}</code></>}><textarea className={`${platformTextarea} min-h-40 font-mono text-base md:text-xs`} name="csv" required maxLength={1_000_000} defaultValue={`${header}\nAPPLE-LB,Measured apples,299,lb,weight,,,`} disabled={pending} /></PlatformField>
         <button className={platformButton('secondary', 'md')} disabled={pending}>{pending ? 'Validating…' : 'Validate and review import'}</button>
       </form>
       {review ? <div className="space-y-3 rounded-lg border bg-muted/20 p-4">

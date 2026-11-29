@@ -150,7 +150,7 @@ export function FinancialReportsClient({ data, statementTemplate }: { data: any;
               <PlatformField label="Provider code"><input className={`${platformInput} font-mono`} name="providerCode" defaultValue="pp_stripe_default" required /></PlatformField>
               <PlatformField label="Statement reference"><input className={platformInput} name="statementReference" required /></PlatformField>
             </div>
-            <PlatformField label="Statement CSV"><textarea className={`${platformTextarea} min-h-28 font-mono text-xs`} name="csv" rows={5} required /></PlatformField>
+            <PlatformField label="Statement CSV"><textarea className={`${platformTextarea} min-h-28 font-mono text-base md:text-xs`} name="csv" rows={5} required /></PlatformField>
             <details className="group rounded-md border bg-muted/30 text-xs"><summary className="flex min-h-11 cursor-pointer items-center px-3 py-2 font-medium">CSV format and example</summary><pre className="overflow-auto border-t px-3 py-2 font-mono text-xs leading-relaxed">{statementTemplate}</pre></details>
             <button className={platformButton('primary', 'md', 'w-full')} disabled={busy}>Import and match statement</button>
           </form>
