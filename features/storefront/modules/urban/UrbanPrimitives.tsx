@@ -32,7 +32,7 @@ export function statusLabel(status?: string | null) {
 }
 
 const ORDER_STATUS_LABELS: Record<string, string> = {
-  pending: 'Awaiting confirmation',
+  pending: 'Order received',
   processing: 'Preparing',
   returned: 'Returned to store',
 };

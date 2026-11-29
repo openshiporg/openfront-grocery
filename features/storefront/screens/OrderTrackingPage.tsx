@@ -18,9 +18,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return storefrontMetadata({ title: 'Your order', description: 'Review your grocery order, picked items, and fulfillment progress.' });
 }
 
-const progress: Record<GroceryOrder['status'], number> = { pending: -1, confirmed: 0, processing: 1, picking: 1, ready_for_pickup: 2, out_for_delivery: 2, delivered: 3, cancelled: -1, delivery_failed: -1, delivery_refused: -1, returned: -1 };
+const progress: Record<GroceryOrder['status'], number> = { pending: 0, confirmed: 0, processing: 1, picking: 1, ready_for_pickup: 2, out_for_delivery: 2, delivered: 3, cancelled: -1, delivery_failed: -1, delivery_refused: -1, returned: -1 };
 const statusCopy: Record<GroceryOrder['status'], string> = {
-  pending: 'The shop has your order and will confirm it soon. Payment confirmation may still be in progress.',
+  pending: 'The shop has your order. Staff will start on it ahead of your time, and you can follow each step here.',
   confirmed: 'Your order is confirmed. Check here for updates as the shop prepares your groceries.',
   processing: 'The shop is preparing your groceries.', picking: 'Your groceries are being picked. Any available changes appear in your item details below.',
   ready_for_pickup: 'Your groceries are ready. Check in below when you arrive at the shop.',
@@ -69,7 +69,7 @@ export async function OrderTrackingPage(props: Props) {
   // The store identity labels the receipt; pickup also uses its address.
   const store = await getStore().catch(() => null);
   const activeStage = progress[order.status];
-  const stages = ['Confirmed', 'Preparing', pickup ? 'Ready for pickup' : 'Out for delivery', pickup ? 'Picked up' : 'Delivered'];
+  const stages = [order.status === 'pending' ? 'Order received' : 'Confirmed', 'Preparing', pickup ? 'Ready for pickup' : 'Out for delivery', pickup ? 'Picked up' : 'Delivered'];
   const exception = ['cancelled', 'delivery_failed', 'delivery_refused', 'returned'].includes(order.status);
   const parkingSpots = pickup && order.status === 'ready_for_pickup' ? await getAvailableParkingSpots() : [];
   const settlementPending = order.finalSale?.status === 'processing';
