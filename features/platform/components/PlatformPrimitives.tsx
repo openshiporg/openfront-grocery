@@ -89,7 +89,7 @@ export function PlatformWorkflowNav({ current }: { current: (typeof workflowStep
             <Link
               href={step.href}
               aria-current={active ? 'page' : undefined}
-              className={`inline-flex h-7 items-center whitespace-nowrap rounded-md px-2.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 ${active ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
+              className={`inline-flex h-11 items-center whitespace-nowrap rounded-md px-2.5 text-xs font-medium outline-none md:h-7 transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 ${active ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
             >
               {step.label}
             </Link>
@@ -191,7 +191,7 @@ export function PlatformTabs({ tabs, active, path, params, param = 'filter', lab
             href={platformHref(path, params, { [param]: tab.value })}
             aria-current={selected ? 'page' : undefined}
             scroll={false}
-            className={`relative inline-flex h-10 shrink-0 items-center gap-2 rounded-t-md px-2.5 text-sm font-medium outline-none transition-colors focus-visible:bg-muted/50 after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:transition-colors ${selected ? 'text-foreground after:bg-foreground' : 'text-muted-foreground after:bg-transparent hover:text-foreground'}`}
+            className={`relative inline-flex h-11 shrink-0 items-center gap-2 rounded-t-md px-2.5 md:h-10 text-sm font-medium outline-none transition-colors focus-visible:bg-muted/50 after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:transition-colors ${selected ? 'text-foreground after:bg-foreground' : 'text-muted-foreground after:bg-transparent hover:text-foreground'}`}
           >
             {tab.label}
             {typeof tab.count === 'number' ? (
@@ -321,7 +321,7 @@ export function PlatformSurface({
 export function PlatformDetails({ summary, children, className = '', defaultOpen = false }: { summary: ReactNode; children: ReactNode; className?: string; defaultOpen?: boolean }) {
   return (
     <details open={defaultOpen} className={`group/row ${className}`}>
-      <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 outline-none transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 group-open/row:bg-muted/30 md:px-5 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 px-4 py-3 outline-none transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/50 group-open/row:bg-muted/30 md:px-5 [&::-webkit-details-marker]:hidden">
         <div className="min-w-0 flex-1">{summary}</div>
         <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open/row:rotate-180" aria-hidden="true" />
       </summary>

@@ -29,7 +29,7 @@ export function ShopperSignInForm({ from }: { from: string }) {
     <label className="sf-label">Password<PasswordInput name="password" autoComplete="current-password" disabled={pending} /></label>
     {state.message ? <p role="alert" className={alertClass}>{state.message}</p> : null}
     <UrbanButton type="submit" variant="dark" size="lg" className="w-full" disabled={pending}>{pending ? 'Signing in…' : 'Sign in'}</UrbanButton>
-    <p className="text-sm text-[var(--sf-ink-muted)]"><Link href={from && from !== '/account' ? `/account/reset?from=${encodeURIComponent(from)}` : '/account/reset'} className="font-semibold text-[var(--sf-ink)] underline underline-offset-4">Forgot your password?</Link></p>
+    <p className="text-sm text-[var(--sf-ink-muted)]"><Link href={from && from !== '/account' ? `/account/reset?from=${encodeURIComponent(from)}` : '/account/reset'} className="inline-flex min-h-11 items-center font-semibold text-[var(--sf-ink)] underline underline-offset-4">Forgot your password?</Link></p>
   </form>;
 }
 

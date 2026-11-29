@@ -174,7 +174,7 @@
 .storefront-ui .sf-stepper > output, .storefront-ui .sf-stepper > span { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; font-size: .9375rem; }
 
 /* Chips */
-.storefront-ui .sf-chip { display: inline-flex; min-height: 2.5rem; align-items: center; gap: .4rem; padding-inline: .95rem; border-radius: var(--sf-radius-pill); border: 1px solid var(--sf-rule); background: var(--sf-card); font-size: .875rem; font-weight: 600; color: var(--sf-ink-muted); white-space: nowrap; transition: border-color var(--sf-dur-fast) var(--sf-ease-out), background-color var(--sf-dur-fast) var(--sf-ease-out), color var(--sf-dur-fast) var(--sf-ease-out); }
+.storefront-ui .sf-chip { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .4rem; padding-inline: .95rem; border-radius: var(--sf-radius-pill); border: 1px solid var(--sf-rule); background: var(--sf-card); font-size: .875rem; font-weight: 600; color: var(--sf-ink-muted); white-space: nowrap; transition: border-color var(--sf-dur-fast) var(--sf-ease-out), background-color var(--sf-dur-fast) var(--sf-ease-out), color var(--sf-dur-fast) var(--sf-ease-out); }
 .storefront-ui .sf-chip:hover:not(:disabled) { border-color: var(--sf-ink-faint); color: var(--sf-ink); }
 .storefront-ui .sf-chip[aria-pressed="true"], .storefront-ui .sf-chip[aria-current="page"], .storefront-ui .sf-chip[aria-current="true"] { background: var(--sf-ink); border-color: var(--sf-ink); color: var(--sf-paper); }
 .storefront-ui .sf-chip:disabled { opacity: .6; }
@@ -230,7 +230,7 @@
 
 /* Account navigation */
 .storefront-ui .sf-account-nav { gap: .35rem; }
-.storefront-ui .sf-account-nav a { display: inline-flex; min-height: 2.5rem; align-items: center; padding: .45rem .95rem; border-radius: var(--sf-radius-pill); font-size: .875rem; font-weight: 600; white-space: nowrap; color: var(--sf-ink-muted); border: 1px solid transparent; transition: background-color var(--sf-dur-fast) var(--sf-ease-out), color var(--sf-dur-fast) var(--sf-ease-out); }
+.storefront-ui .sf-account-nav a { display: inline-flex; min-height: 2.75rem; align-items: center; padding: .45rem .95rem; border-radius: var(--sf-radius-pill); font-size: .875rem; font-weight: 600; white-space: nowrap; color: var(--sf-ink-muted); border: 1px solid transparent; transition: background-color var(--sf-dur-fast) var(--sf-ease-out), color var(--sf-dur-fast) var(--sf-ease-out); }
 .storefront-ui .sf-account-nav a:hover { color: var(--sf-ink); background: var(--sf-paper-2); }
 .storefront-ui .sf-account-nav a[aria-current=page] { background: var(--sf-ink); color: var(--sf-paper); }
 

@@ -199,7 +199,7 @@ export default function DeliveryOperationsClient({ slots, routes, readyOrders, d
                       type="button"
                       aria-pressed={active}
                       onClick={() => selectGroup(group.key)}
-                      className={`inline-flex h-8 items-center gap-2 rounded-md border px-2.5 text-xs font-medium transition-colors ${active ? 'border-foreground bg-foreground text-background' : 'bg-background hover:bg-muted'}`}
+                      className={`inline-flex h-11 items-center gap-2 rounded-md border px-2.5 text-xs font-medium transition-colors md:h-8 ${active ? 'border-foreground bg-foreground text-background' : 'bg-background hover:bg-muted'}`}
                     >
                       <CalendarClock className="size-3.5" aria-hidden="true" />
                       {day === 'Unscheduled' ? day : formatCalendarDate(day)} · <span>{formatWindowCode(window)}</span>
@@ -250,10 +250,10 @@ export default function DeliveryOperationsClient({ slots, routes, readyOrders, d
         <PlatformSurface icon={CalendarClock} title="Delivery capacity" count={slotTotal} description="Order-count capacity, slot fee and availability. Changes apply to new bookings immediately."
           tabs={<div className="flex flex-wrap items-center gap-2 px-4 py-2 md:px-5">
             <nav aria-label="Slot filter" className="flex flex-wrap gap-1">
-              {slotViews.map((view) => <Link key={view.value} scroll={false} aria-current={slotView === view.value ? 'page' : undefined} href={platformHref(PATH, params, { slots: view.value, slotPage: null })} className={`inline-flex h-7 items-center rounded-md px-2.5 text-xs font-medium transition-colors ${slotView === view.value ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}>{view.label}</Link>)}
+              {slotViews.map((view) => <Link key={view.value} scroll={false} aria-current={slotView === view.value ? 'page' : undefined} href={platformHref(PATH, params, { slots: view.value, slotPage: null })} className={`inline-flex h-11 items-center rounded-md px-2.5 text-xs font-medium transition-colors md:h-7 ${slotView === view.value ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}>{view.label}</Link>)}
             </nav>
             <label className="ml-auto flex items-center gap-2 text-xs font-medium text-muted-foreground">Sort
-              <select value={slotSort} onChange={(event) => router.push(platformHref(PATH, params, { slotSort: event.target.value, slotPage: null }), { scroll: false })} className={`${platformSelect} h-7 w-auto`}><option value="date">Date and time</option><option value="pressure">Highest pressure</option><option value="capacity">Least capacity left</option></select>
+              <select value={slotSort} onChange={(event) => router.push(platformHref(PATH, params, { slotSort: event.target.value, slotPage: null }), { scroll: false })} className={`${platformSelect} w-auto md:h-7`}><option value="date">Date and time</option><option value="pressure">Highest pressure</option><option value="capacity">Least capacity left</option></select>
             </label>
           </div>}>
           {slots.length === 0 ? (

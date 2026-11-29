@@ -19,10 +19,11 @@ const buttonVariants: Record<PlatformButtonVariant, string> = {
 };
 
 const buttonSizes: Record<PlatformButtonSize, string> = {
-  sm: 'h-8 px-2.5 text-xs',
-  md: 'h-9 px-3.5 text-sm',
-  lg: 'h-10 px-4 text-sm',
-  icon: 'size-8 p-0',
+  // Phones get a 44px tap height; from md up the compact desktop sizes apply.
+  sm: 'h-11 px-3 text-xs md:h-8 md:px-2.5',
+  md: 'h-11 px-3.5 text-sm md:h-9',
+  lg: 'h-11 px-4 text-sm md:h-10',
+  icon: 'size-11 p-0 md:size-8',
 };
 
 export function platformButton(variant: PlatformButtonVariant = 'secondary', size: PlatformButtonSize = 'md', extra = '') {

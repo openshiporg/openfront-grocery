@@ -49,7 +49,7 @@ function OrderRow({ order }: { order: GroceryOrder }) {
       <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[var(--sf-paper-2)] text-[var(--sf-sage)]"><Icon className="h-5 w-5" aria-hidden="true" /></span>
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="text-lg font-bold tracking-[-0.02em]"><Link className="hover:underline hover:underline-offset-4" href={`/order/${order.id}`}>Order #{order.orderNumber}</Link></h3>
+          <h3 className="text-lg font-bold tracking-[-0.02em]"><Link className="inline-flex min-h-11 items-center hover:underline hover:underline-offset-4" href={`/order/${order.id}`}>Order #{order.orderNumber}</Link></h3>
           <UrbanBadge tone={exception ? 'danger' : order.status === 'delivered' ? 'muted' : 'primary'}>{pickup && order.status === 'delivered' ? 'Picked up' : orderStatusLabel(order.status)}</UrbanBadge>
         </div>
         <p className="mt-1 text-sm text-[var(--sf-ink-muted)]">{new Date(order.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })} · {order.items.length} product{order.items.length === 1 ? '' : 's'} · {pickup ? 'Pickup' : 'Delivery'}</p>
