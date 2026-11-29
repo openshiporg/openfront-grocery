@@ -1,3 +1,4 @@
+import { PlatformWorkflowNav } from '@/features/platform/components/PlatformWorkflowNav';
 import { ViewerTime } from '@/features/dashboard/components/ViewerTime';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -18,7 +19,6 @@ import {
   PlatformSurface,
   PlatformTabs,
   PlatformToolbar,
-  PlatformWorkflowNav,
   humanize,
   platformButton,
   platformHref,

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ChevronDown, ChevronRight, Inbox, Info, RotateCw, Search, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { ArrowRight, ChevronDown, Inbox, Info, RotateCw, Search, TriangleAlert, type LucideIcon } from 'lucide-react';
 import { PageContainer } from '@/features/dashboard/components/PageContainer';
 import { EmptyState } from '@/components/ui/empty-state';
 import { platformButton, platformInput, platformSelect } from './platformStyles';
@@ -67,36 +67,6 @@ export function PlatformPage({
     <PageContainer title={title} header={header} breadcrumbs={breadcrumbs}>
       <div className="space-y-5 px-4 pb-12 md:px-6">{children}</div>
     </PageContainer>
-  );
-}
-
-const workflowSteps = [
-  { key: 'orders', label: 'Orders', href: '/dashboard/platform/orders' },
-  { key: 'fulfillment', label: 'Pick & pack', href: '/dashboard/platform/fulfillment' },
-  { key: 'delivery', label: 'Delivery', href: '/dashboard/platform/delivery' },
-  { key: 'pickup', label: 'Pickup', href: '/dashboard/platform/pickup' },
-] as const;
-
-/** In-page switcher across the order → pick → hand-off flow. The dashboard sidebar stays the primary navigation. */
-export function PlatformWorkflowNav({ current }: { current: (typeof workflowSteps)[number]['key'] }) {
-  return (
-    <nav aria-label="Order flow" className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-lg border bg-muted/40 p-0.5 [scrollbar-width:none]">
-      {workflowSteps.map((step, index) => {
-        const active = step.key === current;
-        return (
-          <span key={step.key} className="flex items-center">
-            {index > 0 && index < 3 ? <ChevronRight className="mx-0.5 size-3 shrink-0 text-muted-foreground/60" aria-hidden="true" /> : index === 3 ? <span className="mx-1 text-xs text-muted-foreground/60" aria-hidden="true">/</span> : null}
-            <Link
-              href={step.href}
-              aria-current={active ? 'page' : undefined}
-              className={`inline-flex h-11 items-center whitespace-nowrap rounded-md px-2.5 text-xs font-medium outline-none md:h-7 transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 ${active ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}
-            >
-              {step.label}
-            </Link>
-          </span>
-        );
-      })}
-    </nav>
   );
 }
 

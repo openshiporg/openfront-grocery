@@ -1,5 +1,6 @@
+import { PlatformWorkflowNav } from '@/features/platform/components/PlatformWorkflowNav';
 import { PlatformPageLinks } from '@/features/platform/components/PlatformPageLinks';
-import { PlatformErrorState, PlatformMetricGrid, PlatformPage, PlatformTruthNotice, PlatformWorkflowNav, queryValue } from '@/features/platform/components/PlatformPrimitives';
+import { PlatformErrorState, PlatformMetricGrid, PlatformPage, PlatformTruthNotice, queryValue } from '@/features/platform/components/PlatformPrimitives';
 import { parsePageParam } from '@/features/platform/lib/pageParams';
 import FulfillmentBoardClient from '@/features/platform/fulfillment/components/FulfillmentBoardClient';
 import { platformProjections } from '@/features/platform/lib/platformProjections';
