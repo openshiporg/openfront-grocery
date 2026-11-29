@@ -11,7 +11,7 @@ const canManageProviderConfiguration = canAdministerPaymentProviders;
 const adapterSelector = () => text({
   defaultValue: 'manual',
   access: { create: canManageProviderConfiguration, update: canManageProviderConfiguration },
-  ui: { description: 'Use a registered local adapter key (stripe/test) or an HTTPS URL on PAYMENT_ADAPTER_ALLOWED_ORIGINS.' },
+  ui: { description: 'The adapter this provider runs on: the name of a built-in adapter, or the https address of a hosted adapter this store allows.' },
 });
 
 export const PaymentProvider = list({

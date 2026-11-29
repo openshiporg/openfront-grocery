@@ -9,7 +9,7 @@ import { RecoverPaymentCreationForm } from '../components/RecoverPaymentCreation
 import { RecoverRevisedAuthorizationForm } from '../components/RecoverRevisedAuthorizationForm';
 import { PlatformPageLinks } from '@/features/platform/components/PlatformPageLinks';
 import Link from 'next/link';
-import { ClipboardList, CreditCard, ExternalLink, FileBarChart, Flag, Lock, PlugZap } from 'lucide-react';
+import { ClipboardList, CreditCard, FileBarChart, Flag, Lock, PlugZap } from 'lucide-react';
 import {
   PlatformCellLabel,
   PlatformChip,
@@ -75,9 +75,9 @@ export async function PaymentsPage({ searchParams }: { searchParams?: Promise<Pl
         <PlatformSurface icon={PlugZap} title="Payment providers" count={data.providerConfiguration === 'visible' ? providers.length : undefined} description="Which providers are set up for checkout.">
           {data.providerConfiguration === 'restricted' ? <PlatformEmptyState compact icon={Lock} title="Provider setup is restricted" description="Provider configuration requires store-setup access. You can still review payments and refunds below." />
             : providers.length === 0 ? <PlatformEmptyState compact icon={PlugZap} title="No payment providers" description="No payment provider is set up yet." /> : (
-            <div className="grid gap-px bg-border sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid sm:grid-cols-2 xl:grid-cols-3">
               {providers.map((provider) => (
-                <div key={provider.id} className="flex items-start justify-between gap-3 bg-card px-4 py-3.5 md:px-5">
+                <div key={provider.id} className="flex items-start justify-between gap-3 border-b bg-card px-4 py-3.5 last:border-b-0 sm:border-r sm:border-b-0 md:px-5">
                   <div className="min-w-0">
                     <p className="text-sm font-medium">{provider.name}</p>
                                         <div className="mt-2 flex flex-wrap gap-1.5">
@@ -177,8 +177,7 @@ export async function PaymentsPage({ searchParams }: { searchParams?: Promise<Pl
                             )}
                           </PlatformSubsection>
                           <div className="flex flex-wrap gap-2">
-                            <Link href={`/dashboard/payments/${payment.id}`} className={platformButton('ghost', 'sm', '-ml-2.5')}><ExternalLink aria-hidden="true" />View payment</Link>
-                            {data.actorCanManageOrders ? <Link href={platformHref('/dashboard/platform/orders', {}, { order: payment.order.id, filter: 'all' })} className={platformButton('ghost', 'sm')}><ClipboardList aria-hidden="true" />Open order #{payment.order.displayId}</Link> : null}
+                            {data.actorCanManageOrders ? <Link href={platformHref('/dashboard/platform/orders', {}, { order: payment.order.id, filter: 'all' })} className={platformButton('ghost', 'sm', '-ml-2.5')}><ClipboardList aria-hidden="true" />Open order #{payment.order.displayId}</Link> : null}
                           </div>
                         </div>
                         <aside className="min-w-0 space-y-3">

@@ -1,3 +1,4 @@
+import { viewerCanOpenRecords } from '@/features/dashboard/lib/recordViewer';
 import { ViewerTime } from '@/features/dashboard/components/ViewerTime';
 import { PlatformPageLinks } from '@/features/platform/components/PlatformPageLinks';
 import Link from 'next/link';
@@ -45,6 +46,7 @@ export async function MerchandisingPage({ searchParams }: { searchParams?: Promi
   const q = queryValue(params, 'q').trim();
   const filter = queryValue(params, 'filter') || 'all';
   const sort = queryValue(params, 'sort') || 'sort_order';
+  const canOpenRecords = await viewerCanOpenRecords();
   let data: Awaited<ReturnType<typeof platformProjections.merchandising>> = null;
   let loadError: string | null = null;
   // Search, views and sort run on the server; departments and coupons page independently of each other's results.
@@ -163,7 +165,7 @@ export async function MerchandisingPage({ searchParams }: { searchParams?: Promi
                               { label: 'Valid to', value: <ViewerTime value={coupon.validTo} style="date" fallback='No date' /> },
                               { label: 'Applies to departments', value: !coupon.categoryRestrictionValid ? <span className="text-destructive">Unreadable department list — shoppers can’t use this coupon until it’s fixed</span> : coupon.productCategories?.length ? coupon.productCategories.join(', ') : 'All departments', wide: true },
                             ]} />
-                            {!coupon.categoryRestrictionValid ? <p className="text-xs text-muted-foreground"><Link className="font-medium underline underline-offset-2" href={`/dashboard/coupons/${encodeURIComponent(coupon.id)}`}>Fix the department list</Link> as a list of department handles, for example [&quot;produce&quot;, &quot;dairy&quot;].</p> : null}
+                            {!coupon.categoryRestrictionValid ? <p className="text-xs text-muted-foreground">{canOpenRecords ? <Link className="font-medium underline underline-offset-2" href={`/dashboard/coupons/${encodeURIComponent(coupon.id)}`}>Fix the department list</Link> : 'Ask whoever sets the store up to fix the department list'} as a list of department handles, for example [&quot;produce&quot;, &quot;dairy&quot;].</p> : null}
                             <TaskButton variant={coupon.isActive ? 'secondary' : 'primary'} size="md" label={coupon.isActive ? 'Pause coupon' : 'Activate coupon'} successLabel={coupon.isActive ? 'Coupon paused' : 'Coupon activated'} onRun={updateCouponTask.bind(null, coupon.id, !coupon.isActive)} />
                           </div>
                         </PlatformDetails>

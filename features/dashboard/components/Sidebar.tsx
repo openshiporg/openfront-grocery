@@ -383,7 +383,7 @@ export function Sidebar({ adminMeta, user, onOpenDialog }: SidebarProps) {
         </div>
         
         {/* User Profile */}
-        {user && <UserProfileClient user={user} />}
+        {user && <UserProfileClient user={user} canOpenRecord={showRecords} />}
       </SidebarFooter>
       
       <SidebarRail />

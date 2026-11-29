@@ -2,7 +2,7 @@ import { PlatformWorkflowNav } from '@/features/platform/components/PlatformWork
 import { ViewerTime } from '@/features/dashboard/components/ViewerTime';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ClipboardList, ExternalLink, Flag, ScanSearch, ShoppingBasket, Truck } from 'lucide-react';
+import { ClipboardList, Flag, ScanSearch, ShoppingBasket, Truck } from 'lucide-react';
 import {
   PlatformChip,
   PlatformDetails,
@@ -275,7 +275,6 @@ function OrderRow({ order, timeZone, canRefund }: { order: GroceryPlatformOrder;
               {order.status === 'packed' && fulfillmentMethod === 'pickup' && orderMeta.readyForPickup ? <Link className={platformButton('secondary', 'md')} href="/dashboard/platform/pickup"><ShoppingBasket aria-hidden="true" />Open pickup queue</Link> : null}
               {['out_for_delivery', 'delivered', 'cancelled', 'canceled'].includes(order.status) ? <p className="text-sm text-muted-foreground">No fulfillment step is pending for this order.</p> : null}
             </div>
-            <Link className={`${platformButton('ghost', 'sm')} mt-3 -ml-2.5`} href={`/dashboard/orders/${order.id}`}><ExternalLink aria-hidden="true" />View order</Link>
           </div>
           <OrderAfterSalesActions orderId={order.id} orderStatus={order.status} payments={order.payments || []} currencyCode={order.currencyCode} canRefund={canRefund} canCancel />
         </aside>

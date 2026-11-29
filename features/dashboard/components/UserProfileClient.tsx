@@ -40,9 +40,10 @@ interface User {
 
 interface UserProfileClientProps {
   user: User;
+  canOpenRecord?: boolean;
 }
 
-export function UserProfileClient({ user }: UserProfileClientProps) {
+export function UserProfileClient({ user, canOpenRecord = false }: UserProfileClientProps) {
   const { isMobile } = useSidebar();
 
   const initials = user.name
@@ -84,10 +85,8 @@ export function UserProfileClient({ user }: UserProfileClientProps) {
           >
             <DropdownMenuLabel className="p-0 font-normal">
               <div
-                className="flex items-center gap-2 px-1 py-1.5 text-left text-sm cursor-pointer hover:bg-accent rounded-md"
-                onClick={() =>
-                  (window.location.href = `/dashboard/users/${user.id}`)
-                }
+                className={`flex items-center gap-2 px-1 py-1.5 text-left text-sm rounded-md ${canOpenRecord ? "cursor-pointer hover:bg-accent" : ""}`}
+                onClick={canOpenRecord ? () => (window.location.href = `/dashboard/users/${user.id}`) : undefined}
               >
                 <Avatar className="h-8 w-8 rounded-lg">
                   <AvatarImage src="" alt={user.name || user.email} />
