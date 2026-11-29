@@ -114,8 +114,8 @@ export async function SuppliersPage({ searchParams }: { searchParams?: Promise<P
                       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
                         <PlatformFacts columns={4} items={[
                           { label: 'Contact', value: supplier.contactName || 'Not recorded' },
-                          { label: 'Email', value: supplier.email ? <a className="inline-flex items-center gap-1 underline-offset-2 hover:underline" href={`mailto:${supplier.email}`}><Mail className="size-3.5" aria-hidden="true" />{supplier.email}</a> : 'Not recorded' },
-                          { label: 'Phone', value: supplier.phone ? <a className="inline-flex items-center gap-1 underline-offset-2 hover:underline" href={`tel:${supplier.phone}`}><Phone className="size-3.5" aria-hidden="true" />{supplier.phone}</a> : 'Not recorded' },
+                          { label: 'Email', value: supplier.email ? <a className="inline-flex min-h-11 items-center gap-1 underline-offset-2 hover:underline md:min-h-0" href={`mailto:${supplier.email}`}><Mail className="size-3.5" aria-hidden="true" />{supplier.email}</a> : 'Not recorded' },
+                          { label: 'Phone', value: supplier.phone ? <a className="inline-flex min-h-11 items-center gap-1 underline-offset-2 hover:underline md:min-h-0" href={`tel:${supplier.phone}`}><Phone className="size-3.5" aria-hidden="true" />{supplier.phone}</a> : 'Not recorded' },
                           { label: 'Payment terms', value: supplier.paymentTerms ? termsLabels[supplier.paymentTerms] || supplier.paymentTerms : 'Not recorded' },
                           { label: 'Minimum order', value: formatMoney(supplier.minimumOrderCents, currencyCode) },
                           { label: 'Delivery days', value: days.map(dayName).join(', ') || 'Not recorded' },

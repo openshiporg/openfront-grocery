@@ -32,7 +32,7 @@ export async function MessagesPage({ searchParams }: { searchParams?: Promise<Re
         { label: 'New', value: data.newCount, note: 'Not yet picked up', tone: data.newCount ? 'warning' : 'default', href: `${PATH}?filter=new` },
         { label: 'In progress', value: data.progressCount, note: 'Being handled', href: `${PATH}?filter=in_progress` },
       ]} />
-      <nav aria-label="Message filters" className="flex flex-wrap gap-2 text-sm">{FILTERS.map(([key, label]) => <Link key={key} href={`${PATH}?filter=${key}`} aria-current={filter === key ? 'page' : undefined} className={`rounded-full border px-3 py-1.5 font-medium ${filter === key ? 'border-foreground bg-foreground text-background' : 'hover:bg-muted'}`}>{label}</Link>)}</nav>
+      <nav aria-label="Message filters" className="flex flex-wrap gap-2 text-sm">{FILTERS.map(([key, label]) => <Link key={key} href={`${PATH}?filter=${key}`} aria-current={filter === key ? 'page' : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-3 py-1.5 font-medium md:min-h-0 ${filter === key ? 'border-foreground bg-foreground text-background' : 'hover:bg-muted'}`}>{label}</Link>)}</nav>
       <PlatformSurface icon={Inbox} title="Messages" count={data.contactMessagesCount} description="Newest first. Each message keeps the sender's reference.">
         {data.contactMessages.length === 0 ? <PlatformEmptyState compact icon={Inbox} title="No messages here" description="Messages from the storefront Help page appear here." /> : <div className="divide-y">
           {data.contactMessages.map((message) => <article key={message.id} className="space-y-3 px-4 py-4 md:px-5">

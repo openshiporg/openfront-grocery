@@ -89,7 +89,7 @@ export function StaffManager({ data, now }: { data: any; now: number }) {
             <nav aria-label="Access state" className="flex shrink-0 gap-0.5 rounded-lg border bg-muted/40 p-0.5">
               {accessViews.map((view) => {
                 const selected = accessView === view.value;
-                return <Link key={view.value} href={hrefFor({ access: view.value })} scroll={false} aria-current={selected ? 'page' : undefined} className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors ${selected ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}>{view.label}<span className="tabular-nums opacity-70">{accessCounts[view.value] ?? 0}</span></Link>;
+                return <Link key={view.value} href={hrefFor({ access: view.value })} scroll={false} aria-current={selected ? 'page' : undefined} className={`inline-flex h-11 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors md:h-7 ${selected ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}`}>{view.label}<span className="tabular-nums opacity-70">{accessCounts[view.value] ?? 0}</span></Link>;
               })}
             </nav>
           </div> : null}

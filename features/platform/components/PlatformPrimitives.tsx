@@ -398,7 +398,7 @@ export function PlatformTruthNotice({ title, children, tone = 'neutral', default
   const warning = tone === 'warning';
   return (
     <details open={defaultOpen ?? warning} className={`group/notice rounded-lg border text-sm ${warning ? 'border-amber-500/30 bg-amber-500/5' : 'bg-muted/25'}`}>
-      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-3.5 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg px-3.5 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
         {warning ? <TriangleAlert className="size-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" /> : <Info className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />}
         <span className="font-medium">{title}</span>
         <ChevronDown className="ml-auto size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open/notice:rotate-180" aria-hidden="true" />

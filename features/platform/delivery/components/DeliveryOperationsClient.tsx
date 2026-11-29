@@ -307,7 +307,7 @@ export default function DeliveryOperationsClient({ slots, routes, readyOrders, d
             {routeViews.map((view) => {
               const selected = routeView === view.value;
               return (
-                <Link key={view.value} scroll={false} aria-current={selected ? 'page' : undefined} href={platformHref(PATH, params, { routes: view.value, routePage: null })} className={`inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors ${selected ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}>
+                <Link key={view.value} scroll={false} aria-current={selected ? 'page' : undefined} href={platformHref(PATH, params, { routes: view.value, routePage: null })} className={`inline-flex h-11 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors md:h-7 ${selected ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}>
                   {view.label}<span className={`tabular-nums ${selected ? 'opacity-80' : ''}`}>{routeViewCounts[view.value] ?? 0}</span>
                 </Link>
               );

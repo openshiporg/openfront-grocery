@@ -40,7 +40,7 @@ export function PlatformFieldset({ legend, hint, children, className = '' }: { l
 }
 
 export function PlatformCheckboxRow({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <label className={`flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md border bg-background px-3 py-2 text-sm shadow-xs transition-colors hover:bg-muted/40 has-[:checked]:border-foreground/30 has-[:checked]:bg-muted/50 ${className}`}>{children}</label>;
+  return <label className={`flex min-h-11 cursor-pointer md:min-h-9 items-center gap-2.5 rounded-md border bg-background px-3 py-2 text-sm shadow-xs transition-colors hover:bg-muted/40 has-[:checked]:border-foreground/30 has-[:checked]:bg-muted/50 ${className}`}>{children}</label>;
 }
 
 const feedbackTones = {
