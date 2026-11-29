@@ -11,7 +11,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { HUE_PRESETS, LOGO_ICONS } from '../lib/icon-registry';
-import { StoreSettingsSaveBar } from './StoreSettingsSaveBar';
 import { updateStoreLogoAction } from '../actions';
 import { DEFAULT_STORE_LOGO_ICON, DEFAULT_LIBRARY_LOGO_COLOR, normalizeStoreLogoColor } from '@/features/lib/store-logo';
 import { sanitizeStoreLogoSvg } from '@/features/lib/sanitize-store-logo';
@@ -186,14 +185,12 @@ export function StoreLogoControl({ logoIcon: savedLogoIcon, logoColor: savedLogo
         </div>
       </div>
         </div>
-        <StoreSettingsSaveBar
-          isSaving={pending}
-          button={
-            <button type="submit" className={platformButton('primary', 'md')}>
-              {pending ? 'Saving…' : 'Save store logo'}
-            </button>
-          }
-        />
+        {/* Inline on every width: a pinned bar here covered the store details form on phones. */}
+        <div className="flex justify-end">
+          <button type="submit" className={platformButton('primary', 'md')}>
+            {pending ? 'Saving…' : 'Save store logo'}
+          </button>
+        </div>
       </fieldset>
       {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
       {message ? <p role="status" className="text-sm text-muted-foreground">{message}</p> : null}
