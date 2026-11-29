@@ -33,7 +33,7 @@ export async function saveProductAction(_previous: ProductActionState, formData:
   const priceCents = parseMoneyToCents(values.price);
   if (priceCents === null) return fail('Enter the price as an amount, for example 3.49.');
   if (!PRICING.has(values.pricingMethod) || !UNITS.has(values.unitOfMeasure)) return fail('Choose how the product is priced and its unit.');
-  if (values.imageUrl && (!/^https:\/\/\S+$/.test(values.imageUrl) || values.imageUrl.length > 2048)) return fail('The image must be an https:// address.');
+  if (values.imageUrl && (!/^(https:\/\/\S+|\/[^\s/]\S*)$/.test(values.imageUrl) || values.imageUrl.length > 2048)) return fail('Enter the image as an https:// address, or as a path on this site that starts with /.');
   if (values.shelfLife && !/^\d{1,4}$/.test(values.shelfLife)) return fail('Shelf life is a whole number of days.');
   if (!/^\d{1,6}$/.test(values.lowStockThreshold || '0')) return fail('The low-stock alert level is a whole number.');
   const taxRateBasisPoints = values.taxRate === '' ? null : parsePercentToBps(values.taxRate);

@@ -28,7 +28,7 @@ export async function saveDepartmentAction(_previous: DepartmentActionState, for
   if (!values.name || values.name.length > 120) return fail('Enter a department name of up to 120 characters.');
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(values.handle) || values.handle.length > 80) return fail('Use a handle of lowercase letters, numbers and single hyphens, for example “meat-seafood”.');
   if (values.description.length > 1000) return fail('Keep the description under 1,000 characters.');
-  if (values.imageUrl && (!/^https:\/\/\S+$/.test(values.imageUrl) || values.imageUrl.length > 2048)) return fail('The image must be an https:// address.');
+  if (values.imageUrl && (!/^(https:\/\/\S+|\/[^\s/]\S*)$/.test(values.imageUrl) || values.imageUrl.length > 2048)) return fail('Enter the image as an https:// address, or as a path on this site that starts with /.');
   if (!/^-?\d{1,5}$/.test(values.sortOrder)) return fail('Display order is a whole number, for example 10.');
   if (!ZONES.has(values.temperatureZone)) return fail('Choose ambient, refrigerated or frozen storage.');
   const data = { name: values.name, handle: values.handle, description: values.description, imageUrl: values.imageUrl, sortOrder: Number(values.sortOrder), isActive: values.isActive, temperatureZone: values.temperatureZone };

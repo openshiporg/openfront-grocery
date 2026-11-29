@@ -37,7 +37,7 @@ export function ProductForm({ product, departments, suppliers, currencyCode }: {
             <PlatformField label="Status" hint="Only published products are shown in the shop.">
               <select name="status" className={platformSelect} defaultValue={value('status', product?.status ?? 'draft')}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select>
             </PlatformField>
-            <PlatformField label="Image address" className="sm:col-span-2 lg:col-span-3"><input name="imageUrl" type="url" maxLength={2048} placeholder="https://" className={platformInput} defaultValue={value('imageUrl', product?.imageUrl ?? '')} /></PlatformField>
+            <PlatformField label="Image address" className="sm:col-span-2 lg:col-span-3"><input name="imageUrl" type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={2048} placeholder="https://" className={platformInput} defaultValue={value('imageUrl', product?.imageUrl ?? '')} /></PlatformField>
           </div>
         </PlatformFieldset>
         <PlatformFieldset legend="Placement">
