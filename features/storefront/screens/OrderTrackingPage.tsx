@@ -34,7 +34,7 @@ const statusCopy: Record<GroceryOrder['status'], string> = {
 function ReceiptLine({ item, requested, currencyCode }: { item: GroceryOrderItem; requested?: GroceryOrderItem; currencyCode?: string }) {
   return <li className="py-3">
     <div className="sf-receipt-row items-start">
-      <span className="min-w-0 font-semibold">{item.product?.handle ? <Link className="underline-offset-4 hover:underline" href={`/products/${item.product.handle}`}>{item.title}</Link> : item.title}</span>
+      <span className="min-w-0 font-semibold">{item.product?.handle ? <Link className="inline-flex min-h-11 items-center underline-offset-4 hover:underline" href={`/products/${item.product.handle}`}>{item.title}</Link> : item.title}</span>
       <span className="shrink-0 font-semibold">{formatCents(item.subtotalCents ?? Math.round(item.unit_price * item.quantity), currencyCode)}</span>
     </div>
     <p className="text-[var(--sf-ink-muted)]">{item.quantity} {item.unitOfMeasure ? formatUnit(item.unitOfMeasure) : item.quantity === 1 ? 'item' : 'items'} × {formatCents(item.unit_price, currencyCode)}{item.unitOfMeasure ? ` / ${formatUnit(item.unitOfMeasure)}` : ''}</p>

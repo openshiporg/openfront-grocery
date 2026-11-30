@@ -100,7 +100,7 @@ export async function ProductPage(props: Props) {
             <ul className="mt-3 flex flex-wrap gap-2" aria-label="Listed allergens">{product.allergens.map((value) => <li key={value} className="rounded-full bg-[var(--sf-warn-bg)] px-3 py-1.5 text-sm font-semibold capitalize text-[var(--sf-warn)]">{value.replaceAll('_', ' ')}</li>)}</ul>
           ) : <p className="mt-3 text-[0.9375rem] text-[var(--sf-ink-muted)]">No allergens listed. An empty listing does not mean allergen-free.</p>}
           {product.informationSource ? <p className="mt-4 text-xs text-[var(--sf-ink-faint)]">Information source: {product.informationSource}</p> : null}
-          <p className="mt-3 max-w-2xl text-xs leading-6 text-[var(--sf-ink-faint)]">Check the product packaging for current ingredients and allergen information. <Link prefetch={false} href="/support" className="underline">Contact the store</Link> with product questions.</p>
+          <p className="mt-3 max-w-2xl text-xs leading-6 text-[var(--sf-ink-faint)]">Check the product packaging for current ingredients and allergen information. <Link prefetch={false} href="/support" className="inline-flex min-h-11 items-center underline">Contact the store</Link> with product questions.</p>
         </div>
       </div>
       {nutrition ? (

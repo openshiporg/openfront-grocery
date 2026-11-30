@@ -220,12 +220,14 @@ export default function UrbanCheckout({ cart: initialCart, user, savedAddresses 
   useEffect(() => {
     if (!placedOrder) return;
     try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* Optional browser storage. */ }
+    // Move focus to the confirmation so screen readers announce it.
+    document.getElementById('order-placed-title')?.focus();
   }, [placedOrder]);
 
   if (placedOrder) return <section className="sf-panel mx-auto max-w-2xl overflow-hidden" aria-labelledby="order-placed-title">
     <div className="sf-dark flex flex-col items-center px-6 pb-8 pt-10 text-center">
       <span className="grid h-16 w-16 place-items-center rounded-full bg-[var(--sf-tag)] text-[var(--sf-tag-ink)]"><Check className="h-8 w-8" aria-hidden="true" /></span>
-      <h2 id="order-placed-title" className="sf-title mt-5">Order #{placedOrder.orderNumber} received</h2>
+      <h2 id="order-placed-title" tabIndex={-1} className="sf-title mt-5 outline-none">Order #{placedOrder.orderNumber} received</h2>
       <p className="mt-3 max-w-md text-[0.9375rem] leading-7 text-[var(--sf-header-ink-muted)]">{noChargePlaced ? 'No payment was due for this checkout.' : 'Your order was accepted. Check your order details for the current total and fulfillment status.'}</p>
     </div>
     <div className="space-y-5 p-6 text-center sm:p-8">
@@ -376,7 +378,7 @@ export default function UrbanCheckout({ cart: initialCart, user, savedAddresses 
       </section>
       <section className={sectionClass} onChange={invalidateReview}>
         {stepTitle(2, 'Your details', !user ? undefined : 'We’ll use these for order updates and the handoff.')}
-        {!user ? <p className="-mt-3 mb-5 pl-11 text-sm text-[var(--sf-ink-muted)]">Check out as a guest, or <Link href={`/account/sign-in?from=${encodeURIComponent(`/checkout?${new URLSearchParams({ fulfillment: method, ...(selectedWindowId ? { window: selectedWindowId } : {}), ...(normalizedCoupon ? { coupon: normalizedCoupon } : {}) }).toString()}`)}`} className="font-semibold text-[var(--sf-ink)] underline underline-offset-4">sign in</Link> to keep your orders together.</p> : null}
+        {!user ? <p className="-mt-3 mb-5 pl-11 text-sm text-[var(--sf-ink-muted)]">Check out as a guest, or <Link href={`/account/sign-in?from=${encodeURIComponent(`/checkout?${new URLSearchParams({ fulfillment: method, ...(selectedWindowId ? { window: selectedWindowId } : {}), ...(normalizedCoupon ? { coupon: normalizedCoupon } : {}) }).toString()}`)}`} className="inline-flex min-h-11 items-center px-1 font-semibold text-[var(--sf-ink)] underline underline-offset-4">sign in</Link> to keep your orders together.</p> : null}
         <div className="grid gap-4 sm:grid-cols-2">{savedAddresses.length ? <label className="sf-label sm:col-span-2">Use a saved address<UrbanSelect defaultValue={initialAddress?.id || ''} onChange={(event) => applySavedAddress(event.target.value)}><option value="">Enter details below</option>{savedAddresses.map((address) => <option key={address.id} value={address.id}>{[[address.firstName, address.lastName].filter(Boolean).join(' '), address.address1, address.city].filter(Boolean).join(' · ')}</option>)}</UrbanSelect></label> : null}<label className="sf-label sm:col-span-2">Email<UrbanTextInput name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={user?.email || ''} /></label><label className="sf-label">First name<UrbanTextInput name="firstName" autoComplete="given-name" required maxLength={200} defaultValue={user?.firstName || ''} /></label><label className="sf-label">Last name (optional)<UrbanTextInput name="lastName" autoComplete="family-name" maxLength={200} defaultValue={user?.lastName || ''} /></label><label className="sf-label sm:col-span-2">Phone<UrbanTextInput name="phone" type="tel" autoComplete="tel" required maxLength={200} defaultValue={user?.phone || initialAddress?.phone || ''} /></label>
           <fieldset disabled={method === 'pickup'} className={method === 'delivery' ? 'grid gap-4 border-t border-[var(--sf-rule)] pt-4 sm:col-span-2 sm:grid-cols-2' : 'hidden'}><legend className="sr-only">Delivery address</legend><label className="sf-label sm:col-span-2">Street address and apartment<UrbanTextInput name="address1" autoComplete="street-address" required minLength={2} maxLength={200} defaultValue={initialAddress ? [initialAddress.address1, initialAddress.address2].filter(Boolean).join(', ') : ''} /></label><label className="sf-label">City<UrbanTextInput name="city" autoComplete="address-level2" required minLength={2} maxLength={200} defaultValue={initialAddress?.city || ''} /></label><label className="sf-label">State / province<UrbanTextInput name="province" autoComplete="address-level1" required minLength={2} maxLength={200} defaultValue={initialAddress?.province || ''} /></label><label className="sf-label">Postal code<UrbanTextInput name="postalCode" autoComplete="postal-code" required minLength={2} maxLength={200} defaultValue={initialAddress?.postalCode || ''} /></label></fieldset>
         </div>
@@ -421,7 +423,7 @@ export default function UrbanCheckout({ cart: initialCart, user, savedAddresses 
           {!provider ? <p role="status" className="sf-note mt-3">Online payment is unavailable. <Link href="/support" className="font-semibold underline">Contact the store</Link> for help.</p> : null}
           <UrbanButton type="submit" size="lg" disabled={pending || !selectedWindow || !provider || Boolean(inventoryIssue) || confirmationStarted} className="mt-4 w-full">{pending ? 'Working…' : active ? active.noCharge ? 'Place order · no payment due' : `Authorize ${formatMoney(active.total)} & place order` : 'Review checkout estimate'}</UrbanButton>
           {provider ? <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-[var(--sf-ink-faint)]"><Lock className="h-3.5 w-3.5" aria-hidden="true" />Payment handled securely by {provider.code.includes('stripe') ? 'Stripe' : provider.name}</p> : null}
-          <Link href="/policies" className="mt-1 block py-2 text-center text-xs font-medium underline underline-offset-4">How picking, payment & order help work</Link>
+          <Link href="/policies" className="mt-1 flex min-h-11 items-center justify-center py-2 text-center text-xs font-medium underline underline-offset-4">How picking, payment & order help work</Link>
         </div>
       </div>
     </aside>

@@ -279,7 +279,7 @@ export function UrbanSearchStrip({
       />
       <button
         type="submit"
-        className={`absolute right-1.5 inline-flex items-center justify-center rounded-full bg-[var(--sf-header)] px-4 text-[0.8125rem] font-semibold text-[var(--sf-header-ink)] transition-colors hover:bg-[var(--sf-header-2)] ${tall ? 'h-11' : 'h-10'}`}
+        className={`absolute inline-flex items-center justify-center rounded-full bg-[var(--sf-header)] px-4 text-[0.8125rem] font-semibold text-[var(--sf-header-ink)] transition-colors hover:bg-[var(--sf-header-2)] ${tall ? 'h-12' : 'h-11'} right-0.5`}
       >
         Search
       </button>
