@@ -33,7 +33,7 @@ function CapabilityFields({ role }: { role?: any }) {
 function emptyCopy(hasAny: boolean, page: string, none: string) { return hasAny ? page : none; }
 
 type AccessView = 'all' | 'active' | 'revoked';
-const accessViews: Array<{ value: AccessView; label: string }> = [{ value: 'all', label: 'Everyone' }, { value: 'active', label: 'With access' }, { value: 'revoked', label: 'Revoked' }];
+const accessViews: Array<{ value: AccessView; label: string }> = [{ value: 'active', label: 'With access' }, { value: 'revoked', label: 'Revoked' }, { value: 'all', label: 'Everyone' }];
 
 /** `now` comes from the server render so expiry state is identical during hydration. */
 export function StaffManager({ data, now }: { data: any; now: number }) {
@@ -41,12 +41,12 @@ export function StaffManager({ data, now }: { data: any; now: number }) {
   const [inviteLink, setInviteLink] = useState('');
   const router = useRouter();
   // Search and access state live in the URL and run on the server across the whole directory.
-  const accessView: AccessView = data.access || 'all';
+  const accessView: AccessView = data.access || 'active';
   const [query, setQuery] = useState<string>(data.search || '');
   const hrefFor = (next: { q?: string; access?: string }) => {
     const params = new URLSearchParams();
     const q = next.q ?? data.search ?? ''; const access = next.access ?? accessView;
-    if (q) params.set('q', q); if (access !== 'all') params.set('access', access);
+    if (q) params.set('q', q); if (access !== 'active') params.set('access', access);
     return `/dashboard/platform/staff${params.size ? `?${params}` : ''}`;
   };
   function submit(operation: 'invite'|'access'|'revoke'|'privacy', form: FormData, extra: Record<string,unknown> = {}, revokeAll = false) {
@@ -66,7 +66,7 @@ export function StaffManager({ data, now }: { data: any; now: number }) {
   const counts = data.pagination.counts || {};
   const accessCounts = data.accessCounts || {};
   const visibleStaff = data.staff;
-  const filtering = Boolean(data.search) || accessView !== 'all';
+  const filtering = Boolean(data.search) || accessView !== 'active';
 
   return <div className="space-y-5" aria-busy={pending}>
     {message ? <PlatformFeedback tone={failed ? 'error' : 'success'}>{message}</PlatformFeedback> : null}

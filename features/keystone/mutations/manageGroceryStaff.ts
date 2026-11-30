@@ -19,7 +19,8 @@ export async function groceryStaffDirectory(_root: unknown, args: { page?: numbe
   const staffBase = { storeId: store.id, OR: [{ roleId: { not: null } }, { staffAccessEvents: { some: { storeId: store.id } } }] };
   const staffSearch = search ? { OR: [{ name: { contains: search, mode: 'insensitive' } }, { email: { contains: search, mode: 'insensitive' } }] } : {};
   const accessViews: Record<string, any> = { active: { roleId: { not: null } }, revoked: { roleId: null } };
-  const access = accessViews[args?.access || ''] ? args!.access! : 'all';
+  // People with access come first; former staff stay one tap away under Revoked or Everyone.
+  const access = accessViews[args?.access || ''] || args?.access === 'all' ? args!.access! : 'active';
   const staffScope = (view: string) => ({ ...staffBase, AND: [staffSearch, accessViews[view] || {}] });
   const staffWhere = staffScope(access);
   const [staff, invitations, events, privacyRequests, staffCount, invitationCount, eventCount, privacyCount, accessCounts] = await Promise.all([
