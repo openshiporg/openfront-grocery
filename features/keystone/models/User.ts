@@ -127,6 +127,8 @@ export const User = list({
     }),
     staffAccessEvents: relationship({ ref: 'StaffAccessEvent.subject', many: true, access: { update: () => false } }),
     privacyErasedAt: timestamp({ db: { isNullable: true }, access: { create: () => false, update: () => false } }),
+    // Set and cleared only by setGroceryCustomerHidden; the account still signs in and shops.
+    customerListHiddenAt: timestamp({ db: { isNullable: true }, access: { create: () => false, update: () => false } }),
     ...trackingFields,
   },
 });

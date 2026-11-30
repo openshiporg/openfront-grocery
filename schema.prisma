@@ -1662,6 +1662,7 @@ model User {
   onboardingStatus                       UserOnboardingStatusType?   @default(not_started)
   staffAccessEvents                      StaffAccessEvent[]          @relation("StaffAccessEvent_subject")
   privacyErasedAt                        DateTime?
+  customerListHiddenAt                   DateTime?
   createdAt                              DateTime                    @default(now())
   updatedAt                              DateTime                    @default(now()) @updatedAt
   passwordResetToken                     String?

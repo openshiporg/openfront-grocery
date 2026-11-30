@@ -2,6 +2,8 @@ import { ViewerTime } from '@/features/dashboard/components/ViewerTime';
 import { PlatformPageLinks } from '@/features/platform/components/PlatformPageLinks';
 import Link from 'next/link';
 import { ClipboardList, ExternalLink, UserPlus, Users } from 'lucide-react';
+import { TaskButton } from '@/features/platform/components/TaskButton';
+import { setCustomerHiddenTask } from '@/features/platform/lib/taskActions';
 import {
   PlatformCellLabel,
   PlatformDetails,
@@ -67,11 +69,12 @@ export async function CustomersPage({ searchParams }: { searchParams?: Promise<P
         <PlatformSurface
           icon={Users}
           title="Customer directory"
-          description="Shopper accounts and their order activity."
+          description={filter === 'hidden' ? 'Accounts taken off the list, such as check or duplicate accounts. They can still sign in and shop; orders and payments are kept.' : 'Shopper accounts and their order activity.'}
           tabs={<PlatformTabs path={PATH} params={params} active={filter} label="Order activity" tabs={[
             { value: 'all', label: 'All customers', count: filter === 'all' ? data?.totalCustomers : undefined },
             { value: 'with_orders', label: 'With orders', count: filter === 'with_orders' ? data?.totalCustomers : undefined },
             { value: 'without_orders', label: 'No orders yet', count: filter === 'without_orders' ? data?.totalCustomers : undefined },
+            ...(data?.hiddenCustomers || filter === 'hidden' ? [{ value: 'hidden', label: 'Hidden', count: data?.hiddenCustomers }] : []),
           ]} />}
         >
           <PlatformToolbar
@@ -85,7 +88,7 @@ export async function CustomersPage({ searchParams }: { searchParams?: Promise<P
             resultLabel="matching customers"
           />
           {customers.length === 0 ? (
-            <PlatformEmptyState icon={Users} title={q || filter !== 'all' ? 'No matching customers' : 'No customers yet'} description={q || filter !== 'all' ? 'Clear the search or choose All customers.' : 'Provision the first customer account above.'} />
+            <PlatformEmptyState icon={Users} title={filter === 'hidden' && !q ? 'No hidden customers' : q || filter !== 'all' ? 'No matching customers' : 'No customers yet'} description={q || filter !== 'all' ? 'Clear the search or choose All customers.' : 'Provision the first customer account above.'} />
           ) : (
             <>
               <PlatformListHeader className={rowGrid}>
@@ -119,6 +122,7 @@ export async function CustomersPage({ searchParams }: { searchParams?: Promise<P
                       <div className="flex flex-wrap gap-2">
                         <Link href={`/dashboard/platform/orders?q=${encodeURIComponent(customer.email)}&filter=all`} className={platformButton('secondary', 'sm')}><ClipboardList aria-hidden="true" />Find orders</Link>
                         <Link href={`/dashboard/platform/customers/${customer.id}`} className={platformButton('ghost', 'sm')}><ExternalLink aria-hidden="true" />View customer</Link>
+                        <TaskButton variant="ghost" size="sm" label={customer.hidden ? 'Show in customer list' : 'Hide from customer list'} successLabel={customer.hidden ? 'Back in the list' : 'Hidden'} onRun={setCustomerHiddenTask.bind(null, customer.id, !customer.hidden)} />
                       </div>
                     </div>
                   </PlatformDetails>

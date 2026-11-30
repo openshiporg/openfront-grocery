@@ -708,14 +708,20 @@ export async function groceryPlatformCustomers(_root: unknown, args: ProjectionP
   await requirePermission(context, 'canManageUsers', 'Customers projection requires user-management permission');
   const store = await requireSessionStore(context), pagination = pageArgs(args);
   // Customers are accounts with no staff role and no staff history (a revoked employee is still staff).
-  const base: any = { storeId: store.id, roleId: null, staffAccessEvents: { none: {} } };
+  // Accounts staff took off the list (check or duplicate accounts) show only under Hidden.
+  const everyone: any = { storeId: store.id, roleId: null, staffAccessEvents: { none: {} } };
+  const base: any = { ...everyone, customerListHiddenAt: null };
+  const hiddenView = args.view === 'hidden';
   const customerViews: Record<string, any> = { with_orders: { from_Order_user: { some: { storeId: store.id } } }, without_orders: { from_Order_user: { none: { storeId: store.id } } } };
-  const where: any = { ...base, AND: [searchFields(pagination.search, ['name', 'email']), customerViews[args.view || ''] || {}] };
+  const where: any = hiddenView
+    ? { ...everyone, customerListHiddenAt: { not: null }, AND: [searchFields(pagination.search, ['name', 'email'])] }
+    : { ...base, AND: [searchFields(pagination.search, ['name', 'email']), customerViews[args.view || ''] || {}] };
   const customerOrder: any[] = args.sort === 'name' ? [{ name: 'asc' }, { id: 'asc' }] : args.sort === 'oldest' ? [{ createdAt: 'asc' }, { id: 'asc' }] : [{ createdAt: 'desc' }, { id: 'asc' }];
-  const [users, totalCustomers, savedCarts, customersWithOrders, allCustomers] = await Promise.all([
-    context.prisma.user.findMany({ where, orderBy: customerOrder, take: pagination.pageSize, skip: pagination.skip, select: { id: true, name: true, email: true, onboardingStatus: true, createdAt: true } }),
+  const [users, totalCustomers, savedCarts, customersWithOrders, allCustomers, hiddenCustomers] = await Promise.all([
+    context.prisma.user.findMany({ where, orderBy: customerOrder, take: pagination.pageSize, skip: pagination.skip, select: { id: true, name: true, email: true, onboardingStatus: true, createdAt: true, customerListHiddenAt: true } as any }) as Promise<any[]>,
     context.prisma.user.count({ where }), context.prisma.cart.count({ where: { storeId: store.id, itemCount: { gt: 0 } } }),
     context.prisma.user.count({ where: { ...base, ...customerViews.with_orders } }), context.prisma.user.count({ where: base }),
+    context.prisma.user.count({ where: { ...everyone, customerListHiddenAt: { not: null } } as any }),
   ]);
   const ids = users.map(user => user.id);
   const [orderStats, shoppingListStats, latestOrders] = await Promise.all([
@@ -729,9 +735,10 @@ export async function groceryPlatformCustomers(_root: unknown, args: ProjectionP
   const lastOrders = new Map(latestOrders.map(row => [row.userId, row]));
   return { users: users.map(user => {
     const last = lastOrders.get(user.id);
-    return { ...user, createdAt: iso(user.createdAt), orderCount: orderCounts.get(user.id) || 0, shoppingListCount: listCounts.get(user.id) || 0,
+    const { customerListHiddenAt, ...rest } = user;
+    return { ...rest, hidden: Boolean(customerListHiddenAt), createdAt: iso(user.createdAt), orderCount: orderCounts.get(user.id) || 0, shoppingListCount: listCounts.get(user.id) || 0,
       lastOrder: last ? { displayId: last.displayId, status: last.status, createdAt: iso(last.createdAt) } : null };
-  }), totalCustomers, allCustomers, customersWithOrders, savedCarts, pagination: collectionPage(pagination, { users: totalCustomers }) };
+  }), totalCustomers, allCustomers, hiddenCustomers, customersWithOrders, savedCarts, pagination: collectionPage(pagination, { users: totalCustomers }) };
 }
 
 export async function groceryPlatformPayments(_root: unknown, args: ProjectionPageInput, context: Context) {
@@ -888,8 +895,8 @@ export async function groceryPlatformCustomer(_root: unknown, args: { id: string
   const store = await requireSessionStore(context);
   const user = await context.prisma.user.findFirst({
     where: { id: args.id, storeId: store.id, roleId: null, staffAccessEvents: { none: {} } },
-    select: { id: true, name: true, email: true, createdAt: true, privacyErasedAt: true },
-  });
+    select: { id: true, name: true, email: true, createdAt: true, privacyErasedAt: true, customerListHiddenAt: true } as any,
+  }) as any;
   if (!user) return null;
   const [orderCount, shoppingListCount, addressCount, recentOrders] = await Promise.all([
     context.prisma.order.count({ where: { storeId: store.id, userId: user.id } }),
@@ -898,6 +905,7 @@ export async function groceryPlatformCustomer(_root: unknown, args: { id: string
     context.prisma.order.findMany({ where: { storeId: store.id, userId: user.id }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }], take: 20,
       select: { id: true, displayId: true, status: true, totalCents: true, currencyCode: true, createdAt: true } }),
   ]);
-  return { ...user, createdAt: iso(user.createdAt), privacyErasedAt: iso(user.privacyErasedAt), orderCount, shoppingListCount, addressCount,
+  const { customerListHiddenAt, ...account } = user;
+  return { ...account, hidden: Boolean(customerListHiddenAt), createdAt: iso(user.createdAt), privacyErasedAt: iso(user.privacyErasedAt), orderCount, shoppingListCount, addressCount,
     recentOrders: recentOrders.map((order) => ({ ...order, createdAt: iso(order.createdAt) })) };
 }

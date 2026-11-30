@@ -7863,6 +7863,7 @@ type User {
   staffAccessEvents(where: StaffAccessEventWhereInput! = {}, orderBy: [StaffAccessEventOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: StaffAccessEventWhereUniqueInput): [StaffAccessEvent!]
   staffAccessEventsCount(where: StaffAccessEventWhereInput! = {}): Int
   privacyErasedAt: DateTime
+  customerListHiddenAt: DateTime
   createdAt: DateTime
   updatedAt: DateTime
   passwordResetToken: PasswordState
@@ -7899,6 +7900,7 @@ input UserWhereInput {
   onboardingStatus: UserOnboardingStatusTypeNullableFilter
   staffAccessEvents: StaffAccessEventManyRelationFilter
   privacyErasedAt: DateTimeNullableFilter
+  customerListHiddenAt: DateTimeNullableFilter
   createdAt: DateTimeFilter
   updatedAt: DateTimeFilter
   passwordResetToken: PasswordFilter
@@ -7929,6 +7931,7 @@ input UserOrderByInput {
   email: OrderDirection
   onboardingStatus: OrderDirection
   privacyErasedAt: OrderDirection
+  customerListHiddenAt: OrderDirection
   createdAt: OrderDirection
   updatedAt: OrderDirection
   passwordResetIssuedAt: OrderDirection
@@ -7945,6 +7948,7 @@ input UserUpdateInput {
   onboardingStatus: UserOnboardingStatusType
   staffAccessEvents: StaffAccessEventRelateToManyForUpdateInput
   privacyErasedAt: DateTime
+  customerListHiddenAt: DateTime
   createdAt: DateTime
   updatedAt: DateTime
   passwordResetToken: String
@@ -7980,6 +7984,7 @@ input UserCreateInput {
   onboardingStatus: UserOnboardingStatusType
   staffAccessEvents: StaffAccessEventRelateToManyForCreateInput
   privacyErasedAt: DateTime
+  customerListHiddenAt: DateTime
   createdAt: DateTime
   updatedAt: DateTime
   passwordResetToken: String

@@ -119,3 +119,10 @@ export async function provisionCustomerTask(_previous: ProvisionCustomerState, f
   revalidatePath('/dashboard/platform');
   return { ok: true, error: null, message: `Created a customer account for ${email}.` };
 }
+
+/** Take a shopper account off the Customers list or put it back; nothing is deleted. */
+export async function setCustomerHiddenTask(userId: string, hidden: boolean) {
+  const result = await run(`mutation($userId:ID!,$hidden:Boolean!){ setGroceryCustomerHidden(userId:$userId,hidden:$hidden){ success customerId hidden } }`, { userId, hidden });
+  if (result.ok) revalidatePath('/dashboard/platform/customers');
+  return result;
+}

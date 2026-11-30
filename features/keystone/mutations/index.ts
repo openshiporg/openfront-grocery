@@ -125,6 +125,7 @@ import { saveFavoriteProduct } from './saveFavoriteProduct';
 import { refundPaymentForOrder } from './managePaymentRefund';
 import { configureDeliverySlot, configureParkingSpot, configurePickupSlot } from './manageStoreCapacity';
 import { provisionGroceryCustomer } from './provisionCustomer';
+import { setGroceryCustomerHidden } from './manageCustomerListing';
 import {
   groceryPlatformOrders,
   groceryPlatformFulfillment,
@@ -639,6 +640,7 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
 
       type OrderCancellationResult { success: Boolean!, orderId: ID!, status: String!, reused: Boolean! }
       type ProvisionGroceryCustomerResult { success: Boolean!, customerId: ID!, name: String!, email: String! }
+      type GroceryCustomerHiddenResult { success: Boolean!, customerId: ID!, name: String!, hidden: Boolean! }
       type RegisterGroceryCustomerResult { success: Boolean!, customerId: ID!, email: String! }
       type SaveFavoriteProductResult { id: ID!, productId: ID!, reused: Boolean! }
       type CheckoutReconciliationResult { processed: Int!, results: JSON! }
@@ -1070,6 +1072,7 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         email: String!
         onboardingStatus: String
         createdAt: String!
+        hidden: Boolean!
         orderCount: Int!
         shoppingListCount: Int!
         lastOrder: GroceryPlatformCustomerLastOrder
@@ -1082,6 +1085,7 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         email: String!
         createdAt: String
         privacyErasedAt: String
+        hidden: Boolean!
         orderCount: Int!
         shoppingListCount: Int!
         addressCount: Int!
@@ -1092,6 +1096,7 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         users: [GroceryPlatformCustomer!]!
         totalCustomers: Int!
         allCustomers: Int!
+        hiddenCustomers: Int!
         customersWithOrders: Int!
         savedCarts: Int!
       }
@@ -1265,6 +1270,7 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         recoverRevisedAuthorization(orderId: ID!, providerPaymentId: String!, reason: String!): RevisedAuthorizationRecovery!
         updateGroceryStoreProfile(input: GroceryStoreProfileInput!): GroceryStoreProfileResult!
         provisionGroceryCustomer(name: String!, email: String!, temporaryPassword: String!): ProvisionGroceryCustomerResult!
+        setGroceryCustomerHidden(userId: ID!, hidden: Boolean!): GroceryCustomerHiddenResult!
         initiatePaymentSession(cartId: ID!, paymentProviderId: String!, deliverySlotId: ID, pickupSlotId: ID, sessionId: String, couponCode: String, recovery: CheckoutRecoveryInput!): PaymentSession
         addItemToGroceryCart(productId: ID!, quantity: Int!, sessionId: String): GroceryCart
         updateGroceryCartItem(itemId: ID!, quantity: Int!, sessionId: String): GroceryCart
@@ -1454,6 +1460,7 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         recoverRevisedAuthorization,
         updateGroceryStoreProfile,
         provisionGroceryCustomer,
+        setGroceryCustomerHidden,
         initiatePaymentSession,
         addItemToGroceryCart: addToCart,
         updateGroceryCartItem: updateCartItem,
