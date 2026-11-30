@@ -220,11 +220,13 @@ export default function UrbanCheckout({ cart: initialCart, user, savedAddresses 
   useEffect(() => {
     if (!placedOrder) return;
     try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* Optional browser storage. */ }
-    // Move focus to the confirmation so screen readers announce it.
-    document.getElementById('order-placed-title')?.focus();
+    // Move focus to the confirmation so screen readers announce it, and bring the whole card into view below the sticky header.
+    const title = document.getElementById('order-placed-title');
+    title?.focus({ preventScroll: true });
+    title?.closest('section')?.scrollIntoView({ block: 'start' });
   }, [placedOrder]);
 
-  if (placedOrder) return <section className="sf-panel mx-auto max-w-2xl overflow-hidden" aria-labelledby="order-placed-title">
+  if (placedOrder) return <section className="sf-panel mx-auto max-w-2xl scroll-mt-28 overflow-hidden" aria-labelledby="order-placed-title">
     <div className="sf-dark flex flex-col items-center px-6 pb-8 pt-10 text-center">
       <span className="grid h-16 w-16 place-items-center rounded-full bg-[var(--sf-tag)] text-[var(--sf-tag-ink)]"><Check className="h-8 w-8" aria-hidden="true" /></span>
       <h2 id="order-placed-title" tabIndex={-1} className="sf-title mt-5 outline-none">Order #{placedOrder.orderNumber} received</h2>
