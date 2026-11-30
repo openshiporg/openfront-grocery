@@ -141,7 +141,7 @@ export default function ProductActions({ product, lists: initialLists, isSignedI
           </form>
         </div>
       ) : (
-        <p className="text-sm text-[var(--sf-ink-muted)]"><Link prefetch={false} href={`/account/sign-in?from=${encodeURIComponent(`/products/${product.handle}`)}`} className="inline-flex min-h-11 items-center font-semibold text-[var(--sf-ink)] underline underline-offset-4">Sign in</Link> to save favorites.</p>
+        <p className="text-sm text-[var(--sf-ink-muted)]"><Link prefetch={false} href={`/account/sign-in?from=${encodeURIComponent(`/products/${product.handle}`)}`} className="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-[var(--sf-ink)] underline underline-offset-4">Sign in</Link> to save favorites.</p>
       )}
       {inBasket > 0 ? <p className="text-sm text-[var(--sf-ink-muted)]"><span className="font-semibold text-[var(--sf-ink)]">{inBasket} in your basket.</span> <Link prefetch={false} href="/cart" className="underline underline-offset-4">View basket</Link></p> : null}
 
@@ -152,7 +152,7 @@ export default function ProductActions({ product, lists: initialLists, isSignedI
         </summary>
         <div className="border-t border-[var(--sf-rule)] p-4">
           {!isSignedIn ? (
-            <p className="text-sm text-[var(--sf-ink-muted)]">Lists belong to your account. <Link prefetch={false} href={`/account/sign-in?from=${encodeURIComponent(`/products/${product.handle}`)}`} className="inline-flex min-h-11 items-center font-semibold text-[var(--sf-ink)] underline underline-offset-4">Sign in</Link> to keep your usual groceries together.</p>
+            <p className="text-sm text-[var(--sf-ink-muted)]">Lists belong to your account. <Link prefetch={false} href={`/account/sign-in?from=${encodeURIComponent(`/products/${product.handle}`)}`} className="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-[var(--sf-ink)] underline underline-offset-4">Sign in</Link> to keep your usual groceries together.</p>
           ) : (
             <>
               <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
