@@ -20,7 +20,7 @@ export default function RigelHeader({ store, user, departments }: { store: Groce
         </Link>
         <div className="hidden min-w-0 flex-1 md:block"><UrbanSearchStrip placeholder="Search products, brands, etc." /></div>
         <nav aria-label="Your shopping" className="flex shrink-0 items-center gap-1 lg:gap-3">
-          <Link prefetch={false} href={user ? '/account' : '/account/sign-in'} aria-label={user ? 'Your account' : 'Sign in'} className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2.5 text-[0.9375rem] font-medium hover:bg-[var(--sf-paper-2)]">
+          <Link prefetch={false} href={user ? '/account' : '/account/sign-in'} aria-label={user ? 'Your account' : 'Sign in'} className="inline-flex h-12 min-w-12 shrink-0 items-center justify-center gap-2 rounded-full px-2.5 text-[0.9375rem] font-medium hover:bg-[var(--sf-paper-2)]">
             <User className="h-5 w-5" aria-hidden="true" /><span className="hidden lg:inline">{user ? (user.firstName || 'Account') : 'Sign in'}</span>
           </Link>
           {user ? <form action={signOutShopper} className="hidden xl:block"><button type="submit" aria-label="Sign out" className="grid h-11 w-11 place-items-center rounded-full text-[var(--sf-ink-muted)] hover:bg-[var(--sf-paper-2)]"><LogOut className="h-5 w-5" aria-hidden="true" /></button></form> : null}

@@ -287,7 +287,11 @@
 .storefront-ui .rg-slot:hover { border-color: var(--sf-rule-strong); }
 .storefront-ui .rg-slot:has(input:checked) { border-color: var(--sf-accent); box-shadow: inset 0 0 0 1px var(--sf-accent); }
 .storefront-ui .rg-slot:has(input:focus-visible) { outline: 2px solid var(--sf-focus); outline-offset: 2px; }
-.storefront-ui .rg-slot input { accent-color: var(--sf-accent); width: 1.05rem; height: 1.05rem; flex-shrink: 0; }
+/* The radio covers the whole 44px row so the tap target is the row; the dot is drawn by ::before. */
+.storefront-ui .rg-slot { position: relative; }
+.storefront-ui .rg-slot input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.storefront-ui .rg-slot::before { content: ""; width: 1.05rem; height: 1.05rem; flex-shrink: 0; border-radius: 9999px; border: 1.5px solid var(--sf-rule-strong); background: var(--sf-card); }
+.storefront-ui .rg-slot:has(input:checked)::before { border: 5px solid var(--sf-accent); }
 .storefront-ui .rg-chip { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .4rem; padding-inline: .85rem; border-radius: var(--sf-radius-pill); border: 1px solid var(--sf-rule); background: var(--sf-card); font-size: .8125rem; font-weight: 500; color: var(--sf-ink); white-space: nowrap; transition: border-color var(--sf-dur-fast) var(--sf-ease-out), background-color var(--sf-dur-fast) var(--sf-ease-out); }
 .storefront-ui .rg-chip:hover { border-color: var(--sf-rule-strong); }
 .storefront-ui .rg-chip:is([aria-current], [data-active]) { background: var(--sf-paper-3); border-color: var(--sf-rule-strong); font-weight: 600; }

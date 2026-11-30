@@ -15,7 +15,7 @@ export function ShopperAuthShell({ active, from, title, description, children, e
     </header>
     {active !== 'reset' ? <nav aria-label="Account access" className="flex gap-1 rounded-full bg-[var(--sf-paper-2)] p-1">{tab('sign-in', `/account/sign-in${query}`, 'Sign in')}{tab('register', `/account/register${query}`, 'Create account')}</nav> : null}
     <div className="sf-panel p-5 sm:p-7">{children}</div>
-    <p className="text-sm text-[var(--sf-ink-muted)]">Prefer not to sign in? You can <Link href="/products" className="font-semibold text-[var(--sf-ink)] underline underline-offset-4">shop and check out as a guest</Link>{' '}or <Link href="/order-access" className="font-semibold text-[var(--sf-ink)] underline underline-offset-4">find a guest order</Link>.</p>
+    <p className="text-sm text-[var(--sf-ink-muted)]">Prefer not to sign in? You can <Link href="/products" className="font-semibold text-[var(--sf-ink)] underline underline-offset-4">shop and check out as a guest</Link>{' '}or <Link href="/order-access" className="inline-flex min-h-11 items-center font-semibold text-[var(--sf-ink)] underline underline-offset-4">find a guest order</Link>.</p>
   </div>;
   if (embedded) return panel;
   return <UrbanPageShell><UrbanContainer className="py-8 sm:py-12">{panel}</UrbanContainer></UrbanPageShell>;

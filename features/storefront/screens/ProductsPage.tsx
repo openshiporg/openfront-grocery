@@ -67,7 +67,7 @@ export async function ProductsPage(props: {
           {soldOutCount ? (
             <p role="status" className="mb-5 text-sm text-[var(--sf-ink-muted)]">
               {soldOutCount} sold-out {soldOutCount === 1 ? 'match' : 'matches'} hidden.{' '}
-              <Link href={catalogPageHref('/products', { ...pageParams, availability: 'all' }, 1)} className="font-medium text-[var(--sf-ink)] underline underline-offset-4">Show sold out</Link>
+              <Link href={catalogPageHref('/products', { ...pageParams, availability: 'all' }, 1)} className="inline-flex min-h-11 items-center font-medium text-[var(--sf-ink)] underline underline-offset-4">Show sold out</Link>
             </p>
           ) : null}
           <UrbanProductGrid products={products} columns="narrow" />

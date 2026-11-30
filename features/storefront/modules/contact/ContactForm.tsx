@@ -25,7 +25,7 @@ export function ContactForm({ defaults }: { defaults: { name?: string; email?: s
   return <form action={action} className="sf-panel sf-form space-y-4 p-6 sm:p-8" aria-busy={pending} aria-labelledby="contact-form-title">
     <div><h2 id="contact-form-title" className="sf-subtitle">Send the store a message</h2><p className="sf-copy mt-1.5">For a missing item, a change, a replacement or a refund question. Messages go straight to the store team.</p></div>
     <input type="hidden" name="from" value="/support" />
-    <div className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
+    <div className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true"><label className="block h-px w-px overflow-hidden">Website<input name="website" tabIndex={-1} autoComplete="off" className="h-px w-px" /></label></div>
     <div className="grid gap-4 sm:grid-cols-2">
       <label className="sf-label">Your name<UrbanTextInput name="name" autoComplete="name" required maxLength={100} defaultValue={value('name', defaults.name)} disabled={pending} /></label>
       <label className="sf-label">Email<UrbanTextInput name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={value('email', defaults.email)} disabled={pending} /></label>
