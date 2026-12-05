@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ShoppingBasket } from 'lucide-react';
 import { formatMoney } from '../../lib/marketFormatting';
 import { BasketDrawer } from './MarketBasketDrawer';
@@ -123,10 +123,18 @@ export function MarketBasketProvider({ identity, children }: { identity: string;
   return <BasketContext.Provider value={value}>{children}</BasketContext.Provider>;
 }
 
+const subscribeNoop = () => () => {};
+
+/**
+ * The cart read can finish before every part of the page has hydrated. Until
+ * this component has hydrated it reports the server's view (cart not loaded
+ * yet), so the markup it hydrates against is the markup the server sent.
+ */
 export function useMarketBasket() {
   const value = useContext(BasketContext);
+  const hydrated = useSyncExternalStore(subscribeNoop, () => true, () => false);
   if (!value) throw new Error('Shopping controls require MarketBasketProvider');
-  return value;
+  return hydrated ? value : { ...value, cart: null, loaded: false, loadError: null, mergeError: null };
 }
 
 export function MarketBasketLink() {
