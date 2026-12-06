@@ -16,7 +16,7 @@ import {
   platformSelect,
   type PlatformSearchParams,
 } from '@/features/platform/components/PlatformPrimitives';
-import { formatCalendarDate } from '@/features/platform/lib/format';
+import { formatCalendarDate, slotHasEnded, type storeClock } from '@/features/platform/lib/format';
 import { PlatformTime } from '@/features/platform/components/PlatformTime';
 import { completePickupOrderHandoff, updateParkingSpotState, updatePickupSlotState } from '@/features/platform/pickup/actions';
 
@@ -48,6 +48,8 @@ interface PickupQueueOrder {
 
 interface PickupOperationsClientProps {
   slots: PickupSlotRecord[];
+  /** The Store's date and time when the page was rendered; null when the timezone is unknown, so nothing is called Ended. */
+  clock: ReturnType<typeof storeClock> | null;
   parkingSpots: ParkingSpotRecord[];
   occupiedSpotIds: string[];
   /** Server-ordered: longest-waiting customer first. */
@@ -68,7 +70,7 @@ interface PickupOperationsClientProps {
 const PATH = '/dashboard/platform/pickup';
 const slotViews = [{ value: 'all', label: 'All slots' }, { value: 'open', label: 'Open' }, { value: 'closed', label: 'Closed' }, { value: 'pressure', label: '80%+ booked' }];
 
-export default function PickupOperationsClient({ slots, parkingSpots, occupiedSpotIds: occupiedIds, waitingOrders, readyOrders, waitingTotal, readyTotal, slotTotal, search, slotView, slotSort, params, arrivalPager, stagedPager, slotPager }: PickupOperationsClientProps) {
+export default function PickupOperationsClient({ slots, clock, parkingSpots, occupiedSpotIds: occupiedIds, waitingOrders, readyOrders, waitingTotal, readyTotal, slotTotal, search, slotView, slotSort, params, arrivalPager, stagedPager, slotPager }: PickupOperationsClientProps) {
   const router = useRouter();
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -193,12 +195,13 @@ export default function PickupOperationsClient({ slots, parkingSpots, occupiedSp
             <div className="max-h-[36rem] divide-y overflow-y-auto">
               {visibleSlots.map((slot) => {
                 const pressure = slot.maxOrders > 0 ? Math.min(100, Math.round((slot.currentOrders / slot.maxOrders) * 100)) : 0;
+                const ended = clock ? slotHasEnded(slot, clock) : false;
                 return (
-                  <div key={slot.id} className={`grid gap-3 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center md:px-5 ${slot.isAvailable ? '' : 'bg-muted/30'}`}>
+                  <div key={slot.id} className={`grid gap-3 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center md:px-5 ${slot.isAvailable && !ended ? '' : 'bg-muted/30'}`}>
                     <div className="min-w-0 space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="text-sm font-medium">{formatCalendarDate(slot.date)} · <span className="tabular-nums">{slot.startTime}–{slot.endTime}</span></p>
-                        <PlatformStatusBadge status={slot.isAvailable ? 'active' : 'closed'} label={slot.isAvailable ? 'Open' : 'Closed'} />
+                        <PlatformStatusBadge status={slot.isAvailable && !ended ? 'active' : 'closed'} label={ended ? 'Ended' : slot.isAvailable ? 'Open' : 'Closed'} />
                       </div>
                       <div className="flex items-center gap-3">
                         <div className="max-w-56 flex-1"><PlatformMeter value={slot.currentOrders} max={slot.maxOrders} label={`Slot pressure ${pressure}%`} /></div>

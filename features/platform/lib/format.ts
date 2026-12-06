@@ -51,6 +51,24 @@ export function formatInTimeZone(
   }
 }
 
+/** The Store's current calendar day (YYYY-MM-DD) and wall-clock time (HH:MM), for comparing against slot times. */
+export function storeClock(timeZone?: string | null, now: Date = new Date()) {
+  const parts = (zone: string) => Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now).map((part) => [part.type, part.value]));
+  let value: Record<string, string>;
+  try { value = parts(timeZone || 'UTC'); } catch { value = parts('UTC'); }
+  return { timeZone: timeZone || 'UTC', dateKey: `${value.year}-${value.month}-${value.day}`, time: `${value.hour}:${value.minute}` };
+}
+
+/** True when a slot's window is over in Store time: an earlier day, or today with the end time passed. */
+export function slotHasEnded(slot: { date?: string | null; endTime?: string | null }, clock: ReturnType<typeof storeClock>) {
+  const date = toDate(slot.date);
+  if (!date) return false;
+  let dateKey: string;
+  try { dateKey = new Intl.DateTimeFormat('en-CA', { timeZone: clock.timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date); } catch { return false; }
+  if (dateKey !== clock.dateKey) return dateKey < clock.dateKey;
+  return /^\d{2}:\d{2}$/.test(slot.endTime || '') && (slot.endTime as string) <= clock.time;
+}
+
 const LEGACY_WINDOWS: Record<string, [string, string]> = {
   time_8_10: ['08:00', '10:00'], time_10_12: ['10:00', '12:00'], time_12_14: ['12:00', '14:00'],
   time_14_16: ['14:00', '16:00'], time_16_18: ['16:00', '18:00'], time_18_20: ['18:00', '20:00'],

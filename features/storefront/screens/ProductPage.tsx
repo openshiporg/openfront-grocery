@@ -6,6 +6,7 @@ import { getProductByHandle } from '../lib/data/products';
 import { getShoppingLists } from '../lib/data/lists';
 import { getUser } from '../lib/data/user';
 import { storefrontMetadata } from '../lib/metadata';
+import { nutritionFacts } from '../lib/nutritionFacts';
 import ProductActions from '../modules/products/components/product-actions';
 import { ArrowRight, Leaf } from 'lucide-react';
 import { UrbanBreadcrumb, UrbanContainer, UrbanPageShell, UrbanPrice, UrbanProductArtwork, formatMoney, perUnitLabel } from '../modules/urban/UrbanPrimitives';
@@ -48,7 +49,8 @@ export async function ProductPage(props: Props) {
   const measured = ['weight', 'volume'].includes(product.pricingMethod || '');
   const hasSavings = typeof product.compareAtPrice === 'number' && product.compareAtPrice > product.price;
   const description = plainDescription(product.description);
-  const nutrition = product.nutrition && Object.keys(product.nutrition).length ? Object.entries(product.nutrition) : null;
+  const facts = nutritionFacts(product.nutrition as Record<string, unknown> | null | undefined);
+  const nutrition = facts && (facts.rows.length || facts.servingSize) ? facts : null;
   return <UrbanPageShell><UrbanContainer className="space-y-10 py-6 sm:space-y-16 sm:py-8">
     <div className="space-y-5">
       <UrbanBreadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Shop', href: '/products' }, ...(product.department ? [{ label: product.department.name, href: `/departments/${product.department.handle}` }] : []), { label: product.name }]} />
@@ -99,6 +101,7 @@ export async function ProductPage(props: Props) {
           {product.allergens?.length ? (
             <ul className="mt-3 flex flex-wrap gap-2" aria-label="Listed allergens">{product.allergens.map((value) => <li key={value} className="rounded-full bg-[var(--sf-warn-bg)] px-3 py-1.5 text-sm font-semibold capitalize text-[var(--sf-warn)]">{value.replaceAll('_', ' ')}</li>)}</ul>
           ) : <p className="mt-3 text-[0.9375rem] text-[var(--sf-ink-muted)]">No allergens listed. An empty listing does not mean allergen-free.</p>}
+          {facts?.ingredients ? <p className="mt-4 max-w-2xl text-[0.9375rem] leading-7 text-[var(--sf-ink-muted)]"><span className="font-semibold text-[var(--sf-ink)]">Ingredients: </span>{facts.ingredients}</p> : null}
           {product.informationSource ? <p className="mt-4 text-xs text-[var(--sf-ink-faint)]">Information source: {product.informationSource}</p> : null}
           <p className="mt-3 max-w-2xl text-xs leading-6 text-[var(--sf-ink-faint)]">Check the product packaging for current ingredients and allergen information. <Link prefetch={false} href="/support" className="inline-flex min-h-11 items-center underline">Contact the store</Link> with product questions.</p>
         </div>
@@ -106,8 +109,10 @@ export async function ProductPage(props: Props) {
       {nutrition ? (
         <aside aria-labelledby="nutrition-title" className="sf-nutrition">
           <h3 id="nutrition-title">Nutrition Facts</h3>
-          <p className="py-1.5 text-xs">As provided by the store. Check packaging for serving details.</p>
-          <dl className="border-t-[4px] border-[var(--sf-ink)]">{nutrition.map(([key, value]) => <div key={key}><dt>{key.replace(/([A-Z])/g, ' $1').replaceAll('_', ' ')}</dt><dd className="tabular-nums">{String(value)}</dd></div>)}</dl>
+          {nutrition.servingsPerContainer ? <p className="pt-1.5 text-sm">{nutrition.servingsPerContainer} servings per container</p> : null}
+          {nutrition.servingSize ? <p className="flex justify-between gap-4 py-1.5 text-sm font-bold"><span>Serving size</span><span className="text-right">{nutrition.servingSize}</span></p> : null}
+          {nutrition.rows.length ? <dl className="border-t-[4px] border-[var(--sf-ink)]">{nutrition.rows.map((row) => <div key={row.key} data-indent={row.indent ? '' : undefined} data-strong={row.strong ? '' : undefined}><dt>{row.label}</dt><dd className="tabular-nums">{row.value}</dd></div>)}</dl> : null}
+          <p className="pt-2 text-xs text-[var(--sf-ink-muted)]">As provided by the store. Check the packaging for full details.</p>
         </aside>
       ) : null}
     </section>

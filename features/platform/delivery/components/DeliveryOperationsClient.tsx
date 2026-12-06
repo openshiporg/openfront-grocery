@@ -18,8 +18,7 @@ import {
   platformSelect,
   type PlatformSearchParams,
 } from '@/features/platform/components/PlatformPrimitives';
-import { formatCalendarDate, formatWindowCode } from '@/features/platform/lib/format';
-import { PlatformTime } from '@/features/platform/components/PlatformTime';
+import { formatCalendarDate, formatInTimeZone, formatWindowCode, slotHasEnded, type storeClock } from '@/features/platform/lib/format';
 import { createDeliveryRouteFromReadyOrders, updateDeliveryRouteStatus, updateDeliverySlotState } from '@/features/platform/delivery/actions';
 import { DeliveryStopForm, type DeliveryStopRecord } from './DeliveryStopForm';
 
@@ -70,6 +69,8 @@ interface DeliveryOperationsClientProps {
   drivers: DriverRecord[];
   driversTruncated: boolean;
   timezone: string;
+  /** The Store's date and time when the page was rendered; a slot that is over reads Ended, not Open. */
+  clock: ReturnType<typeof storeClock>;
   search: string;
   routeView: RouteView;
   routeViewCounts: Record<RouteView, number>;
@@ -100,7 +101,7 @@ function formatDay(value?: string | null) {
   return new Date(value).toISOString().split('T')[0];
 }
 
-export default function DeliveryOperationsClient({ slots, routes, readyOrders, drivers, driversTruncated, timezone, search, routeView, routeViewCounts, slotView, slotSort, readyTotal, slotTotal, params, readyPager, slotPager, routePager }: DeliveryOperationsClientProps) {
+export default function DeliveryOperationsClient({ slots, routes, readyOrders, drivers, driversTruncated, timezone, clock, search, routeView, routeViewCounts, slotView, slotSort, readyTotal, slotTotal, params, readyPager, slotPager, routePager }: DeliveryOperationsClientProps) {
   const router = useRouter();
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -262,14 +263,15 @@ export default function DeliveryOperationsClient({ slots, routes, readyOrders, d
             <div className="max-h-[36rem] divide-y overflow-y-auto">
               {slots.map((slot) => {
                 const pressure = slot.capacity > 0 ? Math.min(100, Math.round((slot.currentBookings / slot.capacity) * 100)) : 0;
+                const ended = slotHasEnded(slot, clock);
                 return (
-                  <div key={slot.id} className={`space-y-3 px-4 py-3.5 md:px-5 ${slot.isActive ? '' : 'bg-muted/30'}`}>
+                  <div key={slot.id} className={`space-y-3 px-4 py-3.5 md:px-5 ${slot.isActive && !ended ? '' : 'bg-muted/30'}`}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-sm font-medium">{formatCalendarDate(slot.date)} · <span className="tabular-nums">{slot.startTime}–{slot.endTime}</span></p>
                         <p className="text-xs text-muted-foreground tabular-nums">{slot.currentBookings} of {slot.capacity} booked · {pressure}%</p>
                       </div>
-                      <PlatformStatusBadge status={slot.isActive ? 'active' : 'closed'} label={slot.isActive ? 'Open' : 'Closed'} />
+                      <PlatformStatusBadge status={slot.isActive && !ended ? 'active' : 'closed'} label={ended ? 'Ended' : slot.isActive ? 'Open' : 'Closed'} />
                     </div>
                     <PlatformMeter value={slot.currentBookings} max={slot.capacity} label={`Slot utilization ${pressure}%`} />
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -339,8 +341,8 @@ export default function DeliveryOperationsClient({ slots, routes, readyOrders, d
                       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                         <span className="inline-flex items-center gap-1"><CalendarClock className="size-3.5" aria-hidden="true" />{formatCalendarDate(route.date)}</span>
                         <span className="inline-flex items-center gap-1"><UserRound className="size-3.5" aria-hidden="true" />{route.driver?.name || route.driver?.email || 'Unassigned'}</span>
-                        {route.startedAt ? <PlatformTime value={route.startedAt} prefix="Dispatched" /> : null}
-                        {route.completedAt ? <PlatformTime value={route.completedAt} prefix="Completed" /> : null}
+                        {route.startedAt ? <span>Dispatched {formatInTimeZone(route.startedAt, timezone)}</span> : null}
+                        {route.completedAt ? <span>Completed {formatInTimeZone(route.completedAt, timezone)}</span> : null}
                       </div>
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         {(route.orders || []).length === 0 ? <span className="text-xs text-muted-foreground">No assigned orders yet.</span> : route.orders.map((order) => <PlatformChip key={order.id}>#{order.displayId} · {order.status.replaceAll('_', ' ')}</PlatformChip>)}

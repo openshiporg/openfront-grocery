@@ -4,6 +4,7 @@ import { PlatformErrorState, PlatformMetricGrid, PlatformPage, PlatformToolbar, 
 import DeliveryOperationsClient from '@/features/platform/delivery/components/DeliveryOperationsClient';
 import { parsePageParam } from '@/features/platform/lib/pageParams';
 import { platformProjections } from '@/features/platform/lib/platformProjections';
+import { storeClock } from '@/features/platform/lib/format';
 
 const PATH = '/dashboard/platform/delivery';
 
@@ -47,6 +48,7 @@ export async function DeliveryPage({searchParams}: {searchParams?: Promise<Recor
           drivers={data.drivers}
           driversTruncated={data.driversTruncated}
           timezone={data.timezone}
+          clock={storeClock(data.timezone)}
           search={q}
           routeView={data.routeView}
           routeViewCounts={data.routeViewCounts}

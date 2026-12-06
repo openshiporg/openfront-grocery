@@ -4,6 +4,8 @@ import { PlatformErrorState, PlatformMetricGrid, PlatformPage, PlatformToolbar, 
 import PickupOperationsClient from '@/features/platform/pickup/components/PickupOperationsClient';
 import { parsePageParam } from '@/features/platform/lib/pageParams';
 import { platformProjections } from '@/features/platform/lib/platformProjections';
+import { storeClock } from '@/features/platform/lib/format';
+import { getStore } from '@/features/storefront/lib/data/store';
 
 const PATH = '/dashboard/platform/pickup';
 
@@ -19,6 +21,8 @@ export async function PickupPage({searchParams}: {searchParams?: Promise<Record<
       slotView: queryValue(params, 'slots'), slotSort: queryValue(params, 'slotSort'),
     });
   } catch (error) { loadError = error instanceof Error ? error.message : 'Unable to load pickup.'; }
+  // The pickup projection does not carry the Store timezone; the public store settings do.
+  const timezone = await getStore().then((store) => store.timezone || null).catch(() => null);
   const summary = data?.summary;
 
   return (
@@ -41,6 +45,7 @@ export async function PickupPage({searchParams}: {searchParams?: Promise<Record<
         </div>
         <PickupOperationsClient
           slots={data.pickupSlots}
+          clock={timezone ? storeClock(timezone) : null}
           parkingSpots={data.parkingSpots}
           occupiedSpotIds={data.occupiedSpotIds}
           waitingOrders={data.arrivals}
