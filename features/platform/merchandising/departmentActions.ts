@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { keystoneClient } from '@/features/platform/lib/platformClient';
+import { activeStoreConnection, keystoneClient } from '@/features/platform/lib/platformClient';
 
 export type DepartmentFormValues = { name: string; handle: string; description: string; imageUrl: string; sortOrder: string; isActive: boolean; temperatureZone: string };
 export type DepartmentActionState = { ok: boolean; error: string | null; message: string | null; values?: DepartmentFormValues };
@@ -32,9 +32,11 @@ export async function saveDepartmentAction(_previous: DepartmentActionState, for
   if (!/^-?\d{1,5}$/.test(values.sortOrder)) return fail('Display order is a whole number, for example 10.');
   if (!ZONES.has(values.temperatureZone)) return fail('Choose ambient, refrigerated or frozen storage.');
   const data = { name: values.name, handle: values.handle, description: values.description, imageUrl: values.imageUrl, sortOrder: Number(values.sortOrder), isActive: values.isActive, temperatureZone: values.temperatureZone };
+  const store = id ? null : await activeStoreConnection();
+  if (!id && !store) return fail('Your account is not linked to a store, so this could not be saved. Sign in again and retry.');
   const response = id
     ? await keystoneClient<any>('mutation($id:ID!,$data:DepartmentUpdateInput!){ updateDepartment(where:{id:$id},data:$data){ id name } }', { id, data }, { cache: 'no-store' })
-    : await keystoneClient<any>('mutation($data:DepartmentCreateInput!){ createDepartment(data:$data){ id name } }', { data }, { cache: 'no-store' });
+    : await keystoneClient<any>('mutation($data:DepartmentCreateInput!){ createDepartment(data:$data){ id name } }', { data: { ...data, store } }, { cache: 'no-store' });
   if (!response.success) {
     const error = response.error || 'The department could not be saved.';
     return fail(/unique constraint|handle/i.test(error) ? 'Another department already uses this handle. Choose a different one.' : error);

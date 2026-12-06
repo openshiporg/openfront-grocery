@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { keystoneClient } from '@/features/platform/lib/platformClient';
+import { activeStoreConnection, keystoneClient } from '@/features/platform/lib/platformClient';
 import { parseMoneyToCents, parsePercentToBps } from '@/features/lib/moneyInput';
 
 export type ProductFormValues = Record<string, string>;
@@ -47,9 +47,11 @@ export async function saveProductAction(_previous: ProductActionState, formData:
     departmentRef: values.departmentId ? { connect: { id: values.departmentId } } : id ? { disconnect: true } : undefined,
     supplier: values.supplierId ? { connect: { id: values.supplierId } } : id ? { disconnect: true } : undefined,
   };
+  const store = id ? null : await activeStoreConnection();
+  if (!id && !store) return fail('Your account is not linked to a store, so this could not be saved. Sign in again and retry.');
   const response = id
     ? await keystoneClient<any>('mutation($id:ID!,$data:ProductUpdateInput!){ updateProduct(where:{id:$id},data:$data){ id title } }', { id, data }, { cache: 'no-store' })
-    : await keystoneClient<any>('mutation($data:ProductCreateInput!){ createProduct(data:$data){ id title } }', { data }, { cache: 'no-store' });
+    : await keystoneClient<any>('mutation($data:ProductCreateInput!){ createProduct(data:$data){ id title } }', { data: { ...data, store } }, { cache: 'no-store' });
   if (!response.success) {
     const error = response.error || 'The product could not be saved.';
     return fail(/unique constraint/i.test(error) ? 'Another product already uses this handle or SKU. Choose a different one.' : error);

@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { keystoneClient } from '@/features/platform/lib/platformClient';
+import { activeStoreConnection, keystoneClient } from '@/features/platform/lib/platformClient';
 import { formatMoney } from '@/features/platform/lib/format';
 import { parseMoneyToCents } from '@/features/lib/moneyInput';
 
@@ -57,9 +57,11 @@ export async function saveSupplierAction(_previous: SupplierFormState, formData:
   if (values.contactName.length > 120) return fail('Keep the contact name under 120 characters.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email) || values.email.length > 254) return fail('Enter the supplier’s email address, for example orders@supplier.com.');
   if (values.phone && (!/^[0-9+()\-. ]{7,40}$/.test(values.phone))) return fail('Enter the phone number with digits, spaces, brackets, + or -.');
+  const store = id ? null : await activeStoreConnection();
+  if (!id && !store) return fail('Your account is not linked to a store, so this could not be saved. Sign in again and retry.');
   const response = id
     ? await keystoneClient<any>('mutation($id:ID!,$data:SupplierUpdateInput!){ updateSupplier(where:{id:$id},data:$data){ id name } }', { id, data: values }, { cache: 'no-store' })
-    : await keystoneClient<any>('mutation($data:SupplierCreateInput!){ createSupplier(data:$data){ id name } }', { data: values }, { cache: 'no-store' });
+    : await keystoneClient<any>('mutation($data:SupplierCreateInput!){ createSupplier(data:$data){ id name } }', { data: { ...values, store } }, { cache: 'no-store' });
   if (!response.success) return fail(response.error || 'The supplier could not be saved.');
   revalidatePath('/dashboard/platform/suppliers');
   return { ok: true, error: null, message: id ? `Saved ${values.name}.` : `Added ${values.name}.`, values: id ? values : undefined };

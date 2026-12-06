@@ -26,3 +26,14 @@ export async function keystoneClient<T = any>(
   return response.success ? response : { ...response, error: staffErrorMessage(response.error) };
 }
 export type { KeystoneResponse };
+
+/**
+ * The signed-in staff member's Store as a create-input connection. Product, Department and
+ * Supplier creates must name their Store; the list hooks then check it is the caller's own.
+ */
+export async function activeStoreConnection(): Promise<{ connect: { id: string } } | null> {
+  const response = await coreKeystoneClient<{ authenticatedItem: { store: { id: string } | null } | null }>(
+    'query ActiveStore { authenticatedItem { ... on User { store { id } } } }', {}, { cache: 'no-store' });
+  const id = response.success ? response.data?.authenticatedItem?.store?.id : null;
+  return id ? { connect: { id } } : null;
+}
