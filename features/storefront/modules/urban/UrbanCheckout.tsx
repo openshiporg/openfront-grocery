@@ -52,15 +52,17 @@ function StripePaymentFields({ register }: { register: (confirm: StripeConfirm |
   return <div className="mt-4 rounded-[var(--sf-radius-md)] border border-[var(--sf-rule)] bg-[var(--sf-card)] p-3"><PaymentElement /></div>;
 }
 
-type Props = { cart: GroceryCart | null; user: GroceryUser | null; savedAddresses?: SavedAddress[]; paymentProviders: Array<{ id: string; name: string; code: string }>; deliveryWindows?: DeliveryWindow[]; pickupWindows?: DeliveryWindow[]; storeAddress?: string; timezone?: string };
-export default function UrbanCheckout({ cart: initialCart, user, savedAddresses = [], paymentProviders, deliveryWindows = [], pickupWindows = [], storeAddress, timezone }: Props) {
+type Props = { cart: GroceryCart | null; user: GroceryUser | null; savedAddresses?: SavedAddress[]; paymentProviders: Array<{ id: string; name: string; code: string }>; deliveryWindows?: DeliveryWindow[]; pickupWindows?: DeliveryWindow[]; storeAddress?: string; timezone?: string; deliveryOffered?: boolean };
+export default function UrbanCheckout({ cart: initialCart, user, savedAddresses = [], paymentProviders, deliveryWindows: offeredDeliveryWindows = [], pickupWindows = [], storeAddress, timezone, deliveryOffered = true }: Props) {
+  // A store without a delivery area takes pickup orders only: delivery times are not offered at all.
+  const deliveryWindows = deliveryOffered ? offeredDeliveryWindows : [];
   const [pending, startTransition] = useTransition();
   // The cart being reviewed follows every confirmed cart change (another tab's
   // edits arrive on the next read); a changed cart invalidates the estimate.
   const [cart, setCart] = useState(initialCart);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  const [method, setMethod] = useState<'delivery' | 'pickup'>('delivery');
+  const [method, setMethod] = useState<'delivery' | 'pickup'>(deliveryOffered ? 'delivery' : 'pickup');
   const [selectedWindowId, setSelectedWindowId] = useState('');
   const [couponCode, setCouponCode] = useState('');
   const [snapshot, setSnapshot] = useState<CheckoutPaymentSnapshot | null>(null);
@@ -173,9 +175,9 @@ export default function UrbanCheckout({ cart: initialCart, user, savedAddresses 
       else sessionStorage.removeItem(RECOVERY_KEY);
       const draft = readCheckoutDraft(cart?.id);
       const preferred = url.searchParams.get('fulfillment') || draft?.method || localStorage.getItem(MARKET_MODE_KEY);
-      if (preferred === 'pickup' || preferred === 'delivery') setMethod(preferred);
+      if (preferred === 'pickup' || (preferred === 'delivery' && deliveryOffered)) setMethod(preferred);
       const candidateWindow = url.searchParams.get('window') || (draft?.method === preferred ? draft?.windowId : '');
-      const choices = preferred === 'pickup' ? pickupWindows : deliveryWindows;
+      const choices = preferred === 'pickup' || !deliveryOffered ? pickupWindows : deliveryWindows;
       if (candidateWindow && choices.some((window) => window.id === candidateWindow && window.available)) setSelectedWindowId(candidateWindow);
       else if (candidateWindow) setError('Your previously chosen time is no longer available. Choose another time.');
       const form = formRef.current;
@@ -366,9 +368,9 @@ export default function UrbanCheckout({ cart: initialCart, user, savedAddresses 
           const Icon = value === 'pickup' ? Store : Truck;
           const options = value === 'pickup' ? pickupWindows : deliveryWindows;
           return <label key={value} className={`relative flex min-h-[5.5rem] cursor-pointer flex-col justify-between gap-2 rounded-[var(--sf-radius-md)] border p-4 transition-[border-color,box-shadow] duration-[var(--sf-dur-fast)] has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--sf-focus)] ${method === value ? 'border-[var(--sf-ink)] shadow-[0_0_0_1px_var(--sf-ink)]' : 'border-[var(--sf-rule)] hover:border-[var(--sf-ink-faint)]'}`}>
-            <input type="radio" name="fulfillmentMethod" value={value} checked={method === value} onChange={() => chooseMethod(value)} className="sr-only" />
+            <input type="radio" name="fulfillmentMethod" value={value} checked={method === value} disabled={value === 'delivery' && !deliveryOffered} onChange={() => chooseMethod(value)} className="sr-only" />
             <span className="flex items-center justify-between gap-2"><Icon className={`h-5 w-5 ${method === value ? 'text-[var(--sf-accent)]' : 'text-[var(--sf-ink-faint)]'}`} aria-hidden="true" /><span aria-hidden="true" className={`grid h-5 w-5 place-items-center rounded-full border-2 ${method === value ? 'border-[var(--sf-accent)]' : 'border-[var(--sf-rule-strong)]'}`}>{method === value ? <span className="h-2.5 w-2.5 rounded-full bg-[var(--sf-accent)]" /> : null}</span></span>
-            <span><span className="block font-semibold">{value === 'pickup' ? 'Store pickup' : 'Home delivery'}</span><span className="block text-xs text-[var(--sf-ink-muted)]">{options.some((window) => window.available) ? `${options.filter((window) => window.available).length} open times` : 'No open times'}</span></span>
+            <span><span className="block font-semibold">{value === 'pickup' ? 'Store pickup' : 'Home delivery'}</span><span className="block text-xs text-[var(--sf-ink-muted)]">{options.some((window) => window.available) ? `${options.filter((window) => window.available).length} open times` : value === 'delivery' && !deliveryOffered ? 'Not offered by this store' : 'No open times'}</span></span>
           </label>;
         })}</div>
         {method === 'pickup' ? <p className="mt-4 flex items-start gap-2 text-sm leading-6"><MapPin className="mt-1 h-4 w-4 shrink-0 text-[var(--sf-sage)]" aria-hidden="true" />{storeAddress || 'Contact the store to confirm the pickup location.'}</p> : <p className="mt-4 text-sm leading-6 text-[var(--sf-ink-muted)]">Your postal code, delivery eligibility and any service fee are checked when you review the estimate.</p>}

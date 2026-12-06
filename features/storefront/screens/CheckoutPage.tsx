@@ -39,6 +39,7 @@ export async function CheckoutPage() {
         <UrbanCheckout
           storeAddress={store.address}
           timezone={store.timezone}
+          deliveryOffered={Boolean(store.deliveryPostalPrefixes?.length)}
           cart={cart}
           user={user}
           savedAddresses={savedAddresses}
