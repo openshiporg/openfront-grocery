@@ -14,8 +14,6 @@ Openfront Grocery is a self-hostable grocery storefront and store-operations pla
 
 | | |
 |---|---|
-| **Demo name** | Juniper Market |
-| **Product** | [Openfront Grocery](https://openship.org/products/openfront-grocery) |
 | **Storefront** | [grocery.openship.org](https://grocery.openship.org) |
 | **Dashboard** | [grocery.openship.org/dashboard](https://grocery.openship.org/dashboard) |
 | **User** | `juniper@openship.org` |
