@@ -4,6 +4,7 @@ import { config } from "@keystone-6/core";
 import "dotenv/config";
 import { models } from "./models";
 import { statelessSessions } from "@keystone-6/core/session";
+import { withMcpBearerSessions } from "./mcp-oauth/session";
 import { extendGraphqlSchema } from "./mutations";
 import { sendPasswordResetEmail } from "./lib/mail";
 import { publicError } from "./lib/publicError";
@@ -128,7 +129,8 @@ export default withAuth(
       // resolves current capabilities from the database.
       isAccessAllowed: ({ session }) => session?.data.role?.canAccessDashboard ?? false,
     },
-    session: statelessSessions(sessionConfig),
+    // An MCP OAuth bearer token becomes the session of the person who approved it; cookies go to the wrapped strategy.
+    session: withMcpBearerSessions(statelessSessions(sessionConfig)),
     graphql: {
       extendGraphqlSchema,
       playground: !production,

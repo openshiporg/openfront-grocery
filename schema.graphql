@@ -8069,6 +8069,234 @@ input UserCouponCreateInput {
   updatedAt: DateTime
 }
 
+type OAuthApp {
+  id: ID!
+  name: String
+  clientId: String
+  clientSecret: String
+  tokenEndpointAuthMethod: String
+  redirectUris: JSON
+  scopes: JSON
+  webhookUrl: String
+  status: String
+  installUrl: String
+  uninstallUrl: String
+  description: String
+  metadata: JSON
+  developerEmail: String
+  privacyPolicyUrl: String
+  termsOfServiceUrl: String
+  supportUrl: String
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+input OAuthAppWhereUniqueInput {
+  id: ID
+  clientId: String
+}
+
+input OAuthAppWhereInput {
+  AND: [OAuthAppWhereInput!]
+  OR: [OAuthAppWhereInput!]
+  NOT: [OAuthAppWhereInput!]
+  id: IDFilter
+  name: StringFilter
+  clientId: StringFilter
+  clientSecret: StringFilter
+  tokenEndpointAuthMethod: StringNullableFilter
+  webhookUrl: StringFilter
+  status: StringNullableFilter
+  installUrl: StringFilter
+  uninstallUrl: StringFilter
+  description: StringFilter
+  developerEmail: StringFilter
+  privacyPolicyUrl: StringFilter
+  termsOfServiceUrl: StringFilter
+  supportUrl: StringFilter
+  createdAt: DateTimeFilter
+  updatedAt: DateTimeFilter
+}
+
+input OAuthAppOrderByInput {
+  id: OrderDirection
+  name: OrderDirection
+  clientId: OrderDirection
+  clientSecret: OrderDirection
+  tokenEndpointAuthMethod: OrderDirection
+  webhookUrl: OrderDirection
+  status: OrderDirection
+  installUrl: OrderDirection
+  uninstallUrl: OrderDirection
+  description: OrderDirection
+  developerEmail: OrderDirection
+  privacyPolicyUrl: OrderDirection
+  termsOfServiceUrl: OrderDirection
+  supportUrl: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+}
+
+input OAuthAppUpdateInput {
+  name: String
+  clientId: String
+  clientSecret: String
+  tokenEndpointAuthMethod: String
+  redirectUris: JSON
+  scopes: JSON
+  webhookUrl: String
+  status: String
+  installUrl: String
+  uninstallUrl: String
+  description: String
+  metadata: JSON
+  developerEmail: String
+  privacyPolicyUrl: String
+  termsOfServiceUrl: String
+  supportUrl: String
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+input OAuthAppUpdateArgs {
+  where: OAuthAppWhereUniqueInput!
+  data: OAuthAppUpdateInput!
+}
+
+input OAuthAppCreateInput {
+  name: String
+  clientId: String
+  clientSecret: String
+  tokenEndpointAuthMethod: String
+  redirectUris: JSON
+  scopes: JSON
+  webhookUrl: String
+  status: String
+  installUrl: String
+  uninstallUrl: String
+  description: String
+  metadata: JSON
+  developerEmail: String
+  privacyPolicyUrl: String
+  termsOfServiceUrl: String
+  supportUrl: String
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+type OAuthToken {
+  id: ID!
+  tokenType: String
+  token: String
+  clientId: String
+  user: User
+  scopes: JSON
+  redirectUri: String
+  resource: String
+  expiresAt: DateTime
+  isRevoked: String
+  authorizationCode: String
+  refreshToken: String
+  accessToken: String
+  state: String
+  codeChallenge: String
+  codeChallengeMethod: String
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+input OAuthTokenWhereUniqueInput {
+  id: ID
+  token: String
+}
+
+input OAuthTokenWhereInput {
+  AND: [OAuthTokenWhereInput!]
+  OR: [OAuthTokenWhereInput!]
+  NOT: [OAuthTokenWhereInput!]
+  id: IDFilter
+  tokenType: StringFilter
+  token: StringFilter
+  clientId: StringFilter
+  user: UserWhereInput
+  redirectUri: StringFilter
+  resource: StringFilter
+  expiresAt: DateTimeNullableFilter
+  isRevoked: StringNullableFilter
+  authorizationCode: StringFilter
+  refreshToken: StringFilter
+  accessToken: StringFilter
+  state: StringFilter
+  codeChallenge: StringFilter
+  codeChallengeMethod: StringNullableFilter
+  createdAt: DateTimeFilter
+  updatedAt: DateTimeFilter
+}
+
+input OAuthTokenOrderByInput {
+  id: OrderDirection
+  tokenType: OrderDirection
+  token: OrderDirection
+  clientId: OrderDirection
+  redirectUri: OrderDirection
+  resource: OrderDirection
+  expiresAt: OrderDirection
+  isRevoked: OrderDirection
+  authorizationCode: OrderDirection
+  refreshToken: OrderDirection
+  accessToken: OrderDirection
+  state: OrderDirection
+  codeChallenge: OrderDirection
+  codeChallengeMethod: OrderDirection
+  createdAt: OrderDirection
+  updatedAt: OrderDirection
+}
+
+input OAuthTokenUpdateInput {
+  tokenType: String
+  token: String
+  clientId: String
+  user: UserRelateToOneForUpdateInput
+  scopes: JSON
+  redirectUri: String
+  resource: String
+  expiresAt: DateTime
+  isRevoked: String
+  authorizationCode: String
+  refreshToken: String
+  accessToken: String
+  state: String
+  codeChallenge: String
+  codeChallengeMethod: String
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
+input OAuthTokenUpdateArgs {
+  where: OAuthTokenWhereUniqueInput!
+  data: OAuthTokenUpdateInput!
+}
+
+input OAuthTokenCreateInput {
+  tokenType: String
+  token: String
+  clientId: String
+  user: UserRelateToOneForCreateInput
+  scopes: JSON
+  redirectUri: String
+  resource: String
+  expiresAt: DateTime
+  isRevoked: String
+  authorizationCode: String
+  refreshToken: String
+  accessToken: String
+  state: String
+  codeChallenge: String
+  codeChallengeMethod: String
+  createdAt: DateTime
+  updatedAt: DateTime
+}
+
 """Arbitrary JSON payload for provider webhook events."""
 scalar JSON @specifiedBy(url: "http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf")
 
@@ -8457,6 +8685,18 @@ type Mutation {
   updateUserCoupons(data: [UserCouponUpdateArgs!]!): [UserCoupon]
   deleteUserCoupon(where: UserCouponWhereUniqueInput!): UserCoupon
   deleteUserCoupons(where: [UserCouponWhereUniqueInput!]!): [UserCoupon]
+  createOAuthApp(data: OAuthAppCreateInput!): OAuthApp
+  createOAuthApps(data: [OAuthAppCreateInput!]!): [OAuthApp]
+  updateOAuthApp(where: OAuthAppWhereUniqueInput!, data: OAuthAppUpdateInput!): OAuthApp
+  updateOAuthApps(data: [OAuthAppUpdateArgs!]!): [OAuthApp]
+  deleteOAuthApp(where: OAuthAppWhereUniqueInput!): OAuthApp
+  deleteOAuthApps(where: [OAuthAppWhereUniqueInput!]!): [OAuthApp]
+  createOAuthToken(data: OAuthTokenCreateInput!): OAuthToken
+  createOAuthTokens(data: [OAuthTokenCreateInput!]!): [OAuthToken]
+  updateOAuthToken(where: OAuthTokenWhereUniqueInput!, data: OAuthTokenUpdateInput!): OAuthToken
+  updateOAuthTokens(data: [OAuthTokenUpdateArgs!]!): [OAuthToken]
+  deleteOAuthToken(where: OAuthTokenWhereUniqueInput!): OAuthToken
+  deleteOAuthTokens(where: [OAuthTokenWhereUniqueInput!]!): [OAuthToken]
   endSession: Boolean!
   authenticateUserWithPassword(email: String!, password: String!): UserAuthenticationWithPasswordResult
   createInitialUser(data: CreateInitialUserInput!): UserAuthenticationWithPasswordSuccess!
@@ -8504,6 +8744,7 @@ type Mutation {
   recoverRevisedAuthorization(orderId: ID!, providerPaymentId: String!, reason: String!): RevisedAuthorizationRecovery!
   updateGroceryStoreProfile(input: GroceryStoreProfileInput!): GroceryStoreProfileResult!
   provisionGroceryCustomer(name: String!, email: String!, temporaryPassword: String!): ProvisionGroceryCustomerResult!
+  setGroceryCustomerHidden(userId: ID!, hidden: Boolean!): GroceryCustomerHiddenResult!
   initiatePaymentSession(cartId: ID!, paymentProviderId: String!, deliverySlotId: ID, pickupSlotId: ID, sessionId: String, couponCode: String, recovery: CheckoutRecoveryInput!): PaymentSession
   addItemToGroceryCart(productId: ID!, quantity: Int!, sessionId: String): GroceryCart
   updateGroceryCartItem(itemId: ID!, quantity: Int!, sessionId: String): GroceryCart
@@ -8772,6 +9013,12 @@ type Query {
   userCoupon(where: UserCouponWhereUniqueInput!): UserCoupon
   userCoupons(where: UserCouponWhereInput! = {}, orderBy: [UserCouponOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: UserCouponWhereUniqueInput): [UserCoupon!]
   userCouponsCount(where: UserCouponWhereInput! = {}): Int
+  oAuthApp(where: OAuthAppWhereUniqueInput!): OAuthApp
+  oAuthApps(where: OAuthAppWhereInput! = {}, orderBy: [OAuthAppOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: OAuthAppWhereUniqueInput): [OAuthApp!]
+  oAuthAppsCount(where: OAuthAppWhereInput! = {}): Int
+  oAuthToken(where: OAuthTokenWhereUniqueInput!): OAuthToken
+  oAuthTokens(where: OAuthTokenWhereInput! = {}, orderBy: [OAuthTokenOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: OAuthTokenWhereUniqueInput): [OAuthToken!]
+  oAuthTokensCount(where: OAuthTokenWhereInput! = {}): Int
   keystone: KeystoneMeta!
   authenticatedItem: AuthenticatedItem
   validateUserPasswordResetToken(email: String!, token: String!): ValidateUserPasswordResetTokenResult
@@ -9424,6 +9671,13 @@ type ProvisionGroceryCustomerResult {
   email: String!
 }
 
+type GroceryCustomerHiddenResult {
+  success: Boolean!
+  customerId: ID!
+  name: String!
+  hidden: Boolean!
+}
+
 type RegisterGroceryCustomerResult {
   success: Boolean!
   customerId: ID!
@@ -9926,6 +10180,7 @@ type GroceryPlatformCustomer {
   email: String!
   onboardingStatus: String
   createdAt: String!
+  hidden: Boolean!
   orderCount: Int!
   shoppingListCount: Int!
   lastOrder: GroceryPlatformCustomerLastOrder
@@ -9952,6 +10207,7 @@ type GroceryPlatformCustomerDetail {
   email: String!
   createdAt: String
   privacyErasedAt: String
+  hidden: Boolean!
   orderCount: Int!
   shoppingListCount: Int!
   addressCount: Int!
@@ -9963,6 +10219,7 @@ type GroceryPlatformCustomersProjection {
   users: [GroceryPlatformCustomer!]!
   totalCustomers: Int!
   allCustomers: Int!
+  hiddenCustomers: Int!
   customersWithOrders: Int!
   savedCarts: Int!
 }

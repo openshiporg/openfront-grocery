@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { getSessionSecret } from '../lib/runtimeConfig';
 
 const TOKEN_VERSION = 'v2';
 const LEGACY_TOKEN_VERSION = 'v1';
@@ -6,7 +7,7 @@ const DEFAULT_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
 const CLOCK_SKEW_SECONDS = 5 * 60;
 
 function tokenSecret() {
-  return process.env.SESSION_SECRET || 'this secret should only be used in testing';
+  return getSessionSecret();
 }
 
 function maxAgeSeconds() {

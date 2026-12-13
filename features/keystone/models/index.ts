@@ -63,6 +63,8 @@ import { StoreSettings } from './StoreSettings';
 import { Supplier } from "./Supplier";
 import { User } from "./User";
 import { UserCoupon } from "./UserCoupon";
+import { OAuthApp } from './OAuthApp';
+import { OAuthToken } from './OAuthToken';
 
 const rawModels = {
   InventoryConversion,
@@ -129,6 +131,8 @@ const rawModels = {
   Supplier,
   User,
   UserCoupon,
+  OAuthApp,
+  OAuthToken,
 };
 
 export const models = hardenFilterAccess(rawModels as any) as typeof rawModels;

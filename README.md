@@ -143,7 +143,6 @@ The [Keystone model registry](features/keystone/models/index.ts) and [Prisma sch
    PUBLIC_STORE_ID=store_juniper
    PUBLIC_SIGNUPS_ALLOWED=false
    STRIPE_ENABLED=false
-   MCP_ENABLED=false
    ```
 
    Generate each secret separately, for example with `openssl rand -hex 32`. Do not use the placeholder text as a secret.
