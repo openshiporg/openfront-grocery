@@ -790,6 +790,7 @@ model DeliverySlot {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @default(now()) @updatedAt
 
+  @@unique([storeId, date, startTime, endTime], map: "DeliverySlot_store_window_key")
   @@index([storeId])
   @@index([date])
 }
@@ -940,6 +941,7 @@ model NotificationPreference {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @default(now()) @updatedAt
 
+  @@unique([userId], map: "NotificationPreference_user_key")
   @@index([userId])
 }
 
@@ -1165,7 +1167,7 @@ model PaymentRefund {
   processedAt                        DateTime?
   payment                            Payment                 @relation("PaymentRefund_payment", fields: [paymentId], references: [id])
   paymentId                          String                  @map("payment")
-  requestedBy                        User?                   @relation("PaymentRefund_requestedBy", fields: [requestedById], references: [id])
+  requestedBy                        User?                   @relation("PaymentRefund_requestedBy", fields: [requestedById], references: [id], onDelete: Restrict)
   requestedById                      String?                 @map("requestedBy")
   createdAt                          DateTime                @default(now())
   updatedAt                          DateTime                @default(now()) @updatedAt
@@ -1243,6 +1245,7 @@ model PickupSlot {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @default(now()) @updatedAt
 
+  @@unique([storeId, date, startTime, endTime], map: "PickupSlot_store_window_key")
   @@index([storeId])
 }
 
@@ -1540,6 +1543,7 @@ model SubstitutionPreference {
   createdAt               DateTime @default(now())
   updatedAt               DateTime @default(now()) @updatedAt
 
+  @@unique([userId], map: "SubstitutionPreference_user_key")
   @@index([userId])
 }
 

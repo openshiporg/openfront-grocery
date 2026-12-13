@@ -79,6 +79,8 @@ export const PaymentRefund = list({
     }),
     requestedBy: relationship({
       ref: 'User.paymentRefunds',
+      // Provider-origin refunds (webhook) have no human requester, so the column is nullable; the FK stays RESTRICT so refund evidence never loses its owner.
+      db: { extendPrismaSchema: (field: string) => field.replace(/(@relation\("PaymentRefund_requestedBy"[^)]*)\)/, '$1, onDelete: Restrict)') },
       access: { update: () => false },
     }),
     ...trackingFields,

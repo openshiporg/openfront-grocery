@@ -13,6 +13,10 @@ import { currentMembershipStoreId, storeScopedFilter } from '../lib/storeAccess'
 import { slotWindowError } from '../lib/slotWindow';
 
 export const PickupSlot = list({
+  db: {
+    // Mirrors the unique index the database already holds (migration 20261108150000), so the schema and the database agree.
+    extendPrismaSchema: (schema) => schema.replace(/\n}$/, '\n  @@unique([storeId, date, startTime, endTime], map: "PickupSlot_store_window_key")\n}'),
+  },
   access: {
     operation: {
       query: isSignedIn,

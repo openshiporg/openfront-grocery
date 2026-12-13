@@ -10,6 +10,10 @@ import { trackingFields } from "./trackingFields";
 import { requiredRelationshipPrisma } from './relationshipConfig';
 
 export const NotificationPreference = list({
+  db: {
+    // Mirrors the unique index the database already holds (migration 20261108150000), so the schema and the database agree.
+    extendPrismaSchema: (schema) => schema.replace(/\n}$/, '\n  @@unique([userId], map: "NotificationPreference_user_key")\n}'),
+  },
   access: {
     operation: {
       query: isSignedIn,
