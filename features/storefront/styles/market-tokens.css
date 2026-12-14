@@ -277,10 +277,36 @@
 /* ── Rigel layout ─────────────────────────────────────────────────────── */
 @layer components {
 .storefront-ui .rg-frame { display: grid; grid-template-columns: minmax(0, 1fr); min-height: calc(100dvh - var(--sf-header-offset)); }
-@media (min-width: 1024px) { .storefront-ui .rg-frame { grid-template-columns: 14.5rem minmax(0, 1fr); } }
-@media (min-width: 1280px) { .storefront-ui .rg-frame[data-rail="on"] { grid-template-columns: 14.5rem minmax(0, 1fr) 19.5rem; } }
-.storefront-ui .rg-sidebar { position: sticky; top: var(--sf-header-offset); align-self: start; height: calc(100dvh - var(--sf-header-offset)); overflow-y: auto; scrollbar-width: thin; background: var(--sf-card); border-right: 1px solid var(--sf-rule); }
-.storefront-ui .rg-rail { position: sticky; top: calc(var(--sf-header-offset) + .75rem); align-self: start; height: calc(100dvh - var(--sf-header-offset) - 1.5rem); margin: .75rem .75rem .75rem 0; display: flex; flex-direction: column; background: var(--sf-card); border-radius: var(--sf-radius-lg); box-shadow: 0 1px 2px oklch(23% 0.012 160 / .06), 0 8px 28px -12px oklch(23% 0.012 160 / .18); overflow: hidden; }
+.storefront-ui .rg-frame { max-width: 102rem; margin-inline: auto; }
+@media (min-width: 1280px) {
+  .storefront-ui .rg-frame[data-rail="on"] { grid-template-columns: minmax(0, 1fr) 21rem; }
+}
+.storefront-ui .rg-aisles { background: var(--sf-card); border-bottom: 1px solid var(--sf-rule); }
+.storefront-ui .rg-aisles > div { max-width: 102rem; margin: auto; padding-inline: 2rem; gap: clamp(1rem, 2vw, 2.5rem); }
+.storefront-ui .rg-aisles a { display: inline-flex; align-items: center; gap: .45rem; font-size: .925rem; font-weight: 550; min-height: 2.75rem; }
+.storefront-ui .rg-aisles a:is(:hover, [aria-current]) { color: var(--sf-accent-hover); text-decoration: underline; text-underline-offset: .4rem; }
+.storefront-ui .rg-windows { display: grid; align-items: center; gap: 1rem; grid-template-columns: 17rem 1fr auto; margin: 1.5rem 2rem 0; }
+.storefront-ui .rg-windows fieldset { grid-template-columns: repeat(3, 1fr); }
+.storefront-ui .rg-rail { position: sticky; top: calc(var(--sf-header-offset) + 1rem); max-height: calc(100dvh - var(--sf-header-offset) - 2rem); margin: 1.5rem 1.5rem 1.5rem 0; display: flex; flex-direction: column; background: var(--sf-card); border: 1px solid var(--sf-rule); border-radius: var(--sf-radius-lg); overflow: hidden; }
+.storefront-ui .rg-cover { display: flex; background: var(--sf-header); color: var(--sf-header-ink); border-radius: var(--sf-radius-lg); overflow: hidden; margin-bottom: 1.5rem; }
+.storefront-ui .rg-cover > div { flex: 1; padding: 2rem 2.5rem; display: grid; align-content: center; gap: 1.25rem; min-width: 0; }
+.storefront-ui .rg-cover h1, .storefront-ui .rg-product-title { font: bold clamp(2.5rem, 3.8vw, 4rem)/1 var(--sf-font-display); letter-spacing: -.045em; }
+.storefront-ui .rg-product-title { font-size: clamp(2rem, 2.6vw, 2.75rem); }
+.storefront-ui .rg-cover h1 { max-width: 16ch; }
+.storefront-ui .rg-cover strong { color: var(--sf-tag); }
+.storefront-ui .rg-cover button { color: var(--sf-header-ink); }
+.storefront-ui .rg-cover > a { position: relative; width: 48%; min-height: 14rem; }
+.storefront-ui .rg-cover img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.storefront-ui .rg-cover > a span { position: absolute; bottom: 1rem; right: 1rem; display: inline-flex; align-items: center; gap: .5rem; padding: .65rem 1rem; background: var(--sf-card); color: var(--sf-header); border-radius: 2rem; font-weight: 600; }
+.storefront-ui .rg-cover > a:hover span { background: var(--sf-tag); }
+@media (max-width: 767px) {
+  .storefront-ui .rg-cover { margin-bottom: .75rem; }
+  .storefront-ui .rg-cover > div { padding: 1rem; gap: .75rem; }
+  .storefront-ui .rg-cover h1 { font-size: clamp(1.5rem, 7vw, 2rem); }
+  .storefront-ui .rg-cover > a { width: 38%; min-height: 10rem; }
+  .storefront-ui .rg-cover > a span { display: none; }
+  .storefront-ui .rg-cover p { font-size: .8rem; line-height: 1.35; }
+}
 .storefront-ui .rg-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; padding: .25rem; border-radius: var(--sf-radius-pill); background: var(--sf-paper-2); }
 .storefront-ui .rg-toggle > button { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: .4rem; border-radius: var(--sf-radius-pill); font-size: .75rem; font-weight: 500; color: var(--sf-ink-muted); transition: background-color var(--sf-dur-fast) var(--sf-ease-out), color var(--sf-dur-fast) var(--sf-ease-out); white-space: nowrap; }
 .storefront-ui .rg-toggle > button[aria-pressed="true"] { background: var(--sf-card); color: var(--sf-ink); box-shadow: var(--sf-shadow-1); }
@@ -300,7 +326,7 @@
 .storefront-ui .rg-chip:hover { border-color: var(--sf-rule-strong); }
 .storefront-ui .rg-chip:is([aria-current], [data-active]) { background: var(--sf-paper-3); border-color: var(--sf-rule-strong); font-weight: 600; }
 .storefront-ui .rg-chip.rg-chip-phone[aria-current] { background: var(--sf-accent-soft); border-color: transparent; color: var(--sf-accent-hover); font-weight: 600; }
-.storefront-ui .rg-tile { position: relative; display: flex; flex-direction: column; height: 100%; border-radius: var(--sf-radius-lg); background: var(--sf-paper-3); }
+.storefront-ui .rg-tile { position: relative; display: flex; flex-direction: column; height: 100%; border-radius: var(--sf-radius-lg); background: var(--sf-card); border: 1px solid var(--sf-rule); }
 .storefront-ui .rg-pill-select { position: relative; display: inline-flex; min-height: 2.75rem; align-items: center; gap: .5rem; border: 1px solid var(--sf-rule-strong); border-radius: var(--sf-radius-pill); background: var(--sf-card); padding-inline: .3rem .8rem; font-size: .8125rem; }
 .storefront-ui .rg-pill-select select { appearance: none; background: transparent; border: 0; min-width: 0; flex: 1; font-size: .9375rem; color: var(--sf-ink); padding-right: 1.1rem; cursor: pointer; outline: none; }
 .storefront-ui .rg-pill-select:has(select:focus-visible) { outline: 2px solid var(--sf-focus); outline-offset: 2px; }

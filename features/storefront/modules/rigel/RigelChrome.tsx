@@ -3,13 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { ArrowRight, Bike, ChevronRight, Info, Leaf, MapPin, Pencil, ShoppingCart, X } from 'lucide-react';
+import { ArrowRight, ChevronRight, Leaf, MapPin, Pencil, ShoppingCart, X } from 'lucide-react';
 import type { GroceryCartItem } from '../../types';
 import { formatMoney } from '../../lib/marketFormatting';
 import { clearCart, updateSubstitutionPreference } from '../../lib/data/cart';
 import { useMarketBasket } from '../market/MarketBasket';
 import { BasketDrawer } from '../market/MarketBasketDrawer';
-import { RigelModeToggle, RigelSlotHeading, RigelSlotList, relativeDay, shortSlotLabel, useRigelFulfillment } from './RigelFulfillment';
+import { RigelModeToggle, RigelSlotList, useRigelFulfillment } from './RigelFulfillment';
 import { DepartmentIcon } from './departmentIcon';
 
 const RAIL_KEY = 'grocery_cart_rail';
@@ -60,7 +60,7 @@ export function RigelCartButton() {
         if (!drawerEnabled || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
         event.preventDefault();
         if (loadError) reload();
-        const rail = document.querySelector('[data-rigel-rail]');
+        const rail = document.querySelector('.rg-frame');
         if (rail && window.matchMedia('(min-width: 1280px)').matches) setRailOpen(!railOpen);
         else setDrawer(true);
       }}
@@ -76,73 +76,42 @@ export function RigelCartButton() {
   </>;
 }
 
-/** Sidebar + content + cart rail, used by the shopping pages. */
+/** Keep fulfillment available when the desktop rail is tucked away. */
 export function RigelFrame({ children }: { children: ReactNode }) {
-  const { railOpen, departments } = useChrome();
-  return (
+  const { railOpen, departments, storeAddress, shopperAddress } = useChrome();
+  const { mode } = useRigelFulfillment();
+  const pathname = usePathname();
+  const delivering = mode === 'delivery' && shopperAddress;
+  return <>
+    <nav aria-label="Departments" className="rg-aisles hidden lg:block">
+      <div className="sf-scroll-row">
+        <Link prefetch={false} href="/products" aria-current={pathname === '/products' ? 'page' : undefined}>All groceries</Link>
+        {departments.map((department) => {
+          const href = '/departments/' + department.handle;
+          return <Link key={department.id} prefetch={false} href={href} aria-current={pathname === href ? 'page' : undefined}>
+            <DepartmentIcon department={department} className="h-4 w-4" />{department.name}
+          </Link>;
+        })}
+        <Link prefetch={false} href="/deals" aria-current={pathname === '/deals' ? 'page' : undefined}><Leaf className="h-4 w-4" aria-hidden="true" />Specials</Link>
+        {delivering || storeAddress ? <Link prefetch={false} href={delivering ? '/account/addresses' : '/fulfillment'} className="ml-auto">
+          <MapPin className="h-4 w-4" aria-hidden="true" /><span className="max-w-80 truncate">{delivering || storeAddress}</span>
+        </Link> : null}
+      </div>
+    </nav>
     <div className="rg-frame" data-rail={railOpen ? 'on' : 'off'}>
-      <aside aria-label="Departments and delivery" className="rg-sidebar hidden lg:block"><RigelSidebar departments={departments} /></aside>
-      <div className="flex min-w-0 flex-col">{children}</div>
+      <div className="flex min-w-0 flex-col">
+        <div className={railOpen ? 'hidden lg:block xl:hidden' : 'hidden lg:block'}>
+          <div className="rg-windows">
+            <RigelModeToggle variant="rail" />
+            <RigelSlotList name="browse-window" compact />
+            <Link prefetch={false} href="/fulfillment" className="text-sm underline">All times</Link>
+          </div>
+        </div>
+        {children}
+      </div>
       {railOpen ? <div data-rigel-rail className="hidden xl:block"><RigelCartRail /></div> : null}
     </div>
-  );
-}
-
-export function RigelSidebar({ departments }: { departments: Array<{ id: string; name: string; handle: string }> }) {
-  const pathname = usePathname() || '/';
-  const { storeAddress, shopperAddress } = useChrome();
-  const { mode, windows, today } = useRigelFulfillment();
-  const next = windows?.find((entry) => entry.available);
-  const sameDay = Boolean(next && today && next.date === today);
-  const address = mode === 'pickup' ? storeAddress : shopperAddress || storeAddress;
-  return (
-    <div className="flex min-h-full flex-col gap-6 px-4 pb-6 pt-5">
-      {address ? (
-        <Link prefetch={false} href={mode === 'pickup' || !shopperAddress ? '/fulfillment' : '/account/addresses'} className="flex min-h-11 items-start gap-2 text-[0.8125rem] font-medium leading-5 hover:underline hover:underline-offset-4">
-          <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="min-w-0"><span className="sr-only">{mode === 'pickup' ? 'Pickup from ' : shopperAddress ? 'Delivering to ' : 'Shopping at '}</span>{address}</span>
-        </Link>
-      ) : null}
-      <RigelModeToggle />
-      <nav aria-label="Departments">
-        <p className="mb-1.5 px-1 text-xs font-medium uppercase tracking-[0.02em] text-[var(--sf-ink-muted)]">Departments</p>
-        <ul className="-mx-4 grid gap-0.5">
-          {departments.map((department) => {
-            const href = `/departments/${department.handle}`;
-            const current = pathname === href;
-            return (
-              <li key={department.id}>
-                <Link prefetch={false} href={href} aria-current={current ? 'page' : undefined} className={`relative mr-3 flex min-h-11 items-center gap-2.5 rounded-r-[var(--sf-radius-md)] pl-6 pr-3 text-[0.8125rem] transition-colors ${current ? 'bg-[var(--sf-accent-soft)] font-semibold text-[var(--sf-accent-hover)] before:absolute before:inset-y-0 before:left-0 before:w-1 before:bg-[var(--sf-accent)]' : 'text-[var(--sf-ink)] hover:bg-[var(--sf-paper-2)]'}`}>
-                  <DepartmentIcon department={department} className={`h-4 w-4 shrink-0 ${current ? '' : 'text-[var(--sf-ink-muted)]'}`} />
-                  <span className="truncate">{department.name}</span>
-                </Link>
-              </li>
-            );
-          })}
-          <li>
-            <Link prefetch={false} href="/deals" aria-current={pathname === '/deals' ? 'page' : undefined} className="mr-3 flex min-h-11 items-center gap-2.5 rounded-r-[var(--sf-radius-md)] pl-6 pr-3 text-[0.8125rem] text-[var(--sf-ink)] hover:bg-[var(--sf-paper-2)]">
-              <Leaf className="h-4 w-4 shrink-0 text-[var(--sf-ink-muted)]" aria-hidden="true" />Specials
-            </Link>
-          </li>
-        </ul>
-      </nav>
-      {next ? (
-        <Link prefetch={false} href="/fulfillment" className="group flex items-center gap-3 rounded-[var(--sf-radius-lg)] bg-[var(--sf-paper-2)] p-4 transition-colors hover:bg-[var(--sf-paper-3)]">
-          <Bike className="h-7 w-7 shrink-0 text-[var(--sf-accent)]" aria-hidden="true" />
-          <span className="min-w-0 flex-1 text-[0.8125rem] leading-5">
-            <span className="block font-medium">{sameDay ? `Same-day ${mode}` : `Next ${mode}`}</span>
-            <span className="block text-[var(--sf-ink-muted)]">{relativeDay(next.date, today)} · {shortSlotLabel(next)}</span>
-            <span className="block text-[var(--sf-accent-hover)] underline underline-offset-2">All {mode} times</span>
-          </span>
-          <ChevronRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-        </Link>
-      ) : null}
-      <div className="grid gap-2.5">
-        <RigelSlotHeading />
-        <RigelSlotList name="sidebar-window" />
-      </div>
-    </div>
-  );
+  </>;
 }
 
 const SWAP_ORDER = ['allow', 'contact', 'remove'] as const;
@@ -203,7 +172,7 @@ export function RigelCartRail() {
   return (
     <section aria-labelledby="rail-title" className="rg-rail">
       <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-5">
-        <h2 id="rail-title" className="text-[1.375rem] font-medium">Cart</h2>
+        <h2 id="rail-title" className="text-[1.375rem] font-medium">Your cart</h2>
         <div className="flex items-center gap-1">
           {items.length ? <button type="button" disabled={busy} onClick={() => { setError(''); void runExclusive(async () => { if (!(await clearCart({ preserveSession: true }))) throw new Error('Your cart could not be cleared.'); }).catch((cause) => setError(cause instanceof Error ? cause.message : 'Your cart could not be cleared.')); }} className="inline-flex min-h-11 items-center px-2 text-[0.875rem] text-[var(--sf-accent-hover)] underline underline-offset-4 disabled:opacity-50">Clear</button> : null}
           <button type="button" onClick={() => setRailOpen(false)} aria-label="Hide cart" className="grid h-11 w-11 place-items-center rounded-full hover:bg-[var(--sf-paper-2)]"><X className="h-5 w-5" aria-hidden="true" /></button>
@@ -216,7 +185,10 @@ export function RigelCartRail() {
           <Link prefetch={false} href={mode === 'pickup' ? '/fulfillment' : shopperAddress ? '/account/addresses' : '/fulfillment'} className="shrink-0 text-[var(--sf-accent-hover)] underline underline-offset-2">{mode === 'pickup' || shopperAddress ? 'Edit' : 'Details'}</Link>
         </p>
         <div className="mt-3">
-          <p className="mb-2 flex items-center gap-1.5 text-[0.8125rem] text-[var(--sf-ink-muted)]">{mode === 'pickup' ? 'Pickup' : 'Delivery'} <Info className="h-3.5 w-3.5" aria-hidden="true" /></p>
+          <div className="mb-2 flex items-center justify-between text-sm font-semibold">
+            {mode === 'pickup' ? 'Pickup times' : 'Delivery times'}
+            <Link prefetch={false} href="/fulfillment" className="text-xs font-medium underline underline-offset-2">All times</Link>
+          </div>
           <RigelSlotList name="rail-window" compact />
         </div>
         {!loaded && loadError ? (
@@ -291,9 +263,9 @@ export function RigelPromoBanner({ id, children }: { id: string; children: React
   useEffect(() => { try { if (localStorage.getItem(`grocery_promo_${id}`) === 'hidden') setHidden(true); } catch { /* optional */ } }, [id]);
   if (hidden) return null;
   return (
-    <div className="flex min-h-12 items-center justify-center gap-3 bg-[var(--sf-accent-soft)] px-4 py-2 text-center text-[0.9375rem]">
+    <div className="relative min-h-11 pr-12 text-sm">
       <p className="min-w-0">{children}</p>
-      <button type="button" aria-label="Dismiss offer" onClick={() => { setHidden(true); try { localStorage.setItem(`grocery_promo_${id}`, 'hidden'); } catch { /* optional */ } }} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[var(--sf-accent-hover)] hover:bg-[var(--sf-card)]"><X className="h-4 w-4" aria-hidden="true" /></button>
+      <button type="button" aria-label="Dismiss offer" onClick={() => { setHidden(true); try { localStorage.setItem(`grocery_promo_${id}`, 'hidden'); } catch { /* optional */ } }} className="absolute right-0 top-0 grid h-11 w-11 place-items-center rounded-full bg-white/10 hover:bg-white/20"><X className="h-4 w-4" aria-hidden="true" /></button>
     </div>
   );
 }

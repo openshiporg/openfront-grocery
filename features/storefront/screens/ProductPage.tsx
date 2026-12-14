@@ -51,12 +51,12 @@ export async function ProductPage(props: Props) {
   const description = plainDescription(product.description);
   const facts = nutritionFacts(product.nutrition as Record<string, unknown> | null | undefined);
   const nutrition = facts && (facts.rows.length || facts.servingSize) ? facts : null;
-  return <UrbanPageShell><UrbanContainer className="space-y-10 py-6 sm:space-y-16 sm:py-8">
-    <div className="space-y-5">
+  return <UrbanPageShell><UrbanContainer className="space-y-10 py-2 sm:space-y-16 sm:py-8">
+    <div className="space-y-2 sm:space-y-5">
       <UrbanBreadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Shop', href: '/products' }, ...(product.department ? [{ label: product.department.name, href: `/departments/${product.department.handle}` }] : []), { label: product.name }]} />
-      <section className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
+      <section className="grid items-start gap-2 sm:gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
         <div className="relative overflow-hidden rounded-[var(--sf-radius-lg)] bg-[var(--sf-paper-3)] md:sticky md:top-[calc(var(--sf-header-offset)+1rem)]">
-          <div className="aspect-square"><UrbanProductArtwork product={product} eager className="mix-blend-multiply" /></div>
+          <div className="aspect-[5/4] sm:aspect-square"><UrbanProductArtwork product={product} eager /></div>
           <div className="absolute left-4 top-4 flex flex-wrap gap-2">
             {product.organicCertified ? <span className="inline-flex items-center gap-1 rounded-full bg-[var(--sf-card)] px-3 py-1.5 text-xs font-bold text-[var(--sf-sage)] shadow-[var(--sf-shadow-1)]"><Leaf className="h-3.5 w-3.5" aria-hidden="true" />Organic</span> : null}
             {product.isPerishable ? <span className="inline-flex items-center gap-1 rounded-full bg-[var(--sf-card)] px-3 py-1.5 text-xs font-bold text-[var(--sf-info)] shadow-[var(--sf-shadow-1)]">Perishable</span> : null}
@@ -64,7 +64,8 @@ export async function ProductPage(props: Props) {
         </div>
         <div className="min-w-0">
           {product.department ? <Link prefetch={false} href={`/departments/${product.department.handle}`} className="sf-eyebrow inline-flex min-h-11 items-center hover:underline">{product.department.name}</Link> : null}
-          <h1 className="sf-title mt-1">{product.name}</h1>
+          <h1 className="rg-product-title mt-1">{product.name}</h1>
+          {description ? <p className="mt-3 whitespace-pre-line leading-6 text-[var(--sf-ink-muted)]">{description}</p> : null}
           {product.variantLabel ? <p className="mt-2 text-[0.9375rem] text-[var(--sf-ink-muted)]">{product.variantLabel}{product.variantOf ? <> · <Link prefetch={false} href={`/products/${product.variantOf.handle}`} className="font-semibold underline underline-offset-4">View {product.variantOf.title}</Link></> : null}</p> : null}
 
           <div className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
@@ -89,13 +90,6 @@ export async function ProductPage(props: Props) {
 
     <section className={`grid items-start gap-10 border-t border-[var(--sf-rule)] pt-10 lg:gap-16 ${nutrition ? 'lg:grid-cols-[minmax(0,1fr)_22rem]' : ''}`}>
       <div className="min-w-0 space-y-10">
-        {description || product.sku ? (
-          <div>
-            <h2 className="sf-subtitle">About this product</h2>
-            {description ? <p className="mt-3 max-w-2xl whitespace-pre-line text-[0.9375rem] leading-7 text-[var(--sf-ink-muted)]">{description}</p> : null}
-            {product.sku ? <p className="mt-4 text-xs text-[var(--sf-ink-faint)]">Product code <span className="sf-mono font-medium text-[var(--sf-ink-muted)]">{product.sku}</span></p> : null}
-          </div>
-        ) : null}
         <div>
           <h2 className="sf-subtitle">Allergens & ingredients</h2>
           {product.allergens?.length ? (
@@ -104,6 +98,7 @@ export async function ProductPage(props: Props) {
           {facts?.ingredients ? <p className="mt-4 max-w-2xl text-[0.9375rem] leading-7 text-[var(--sf-ink-muted)]"><span className="font-semibold text-[var(--sf-ink)]">Ingredients: </span>{facts.ingredients}</p> : null}
           {product.informationSource ? <p className="mt-4 text-xs text-[var(--sf-ink-faint)]">Information source: {product.informationSource}</p> : null}
           <p className="mt-3 max-w-2xl text-xs leading-6 text-[var(--sf-ink-faint)]">Check the product packaging for current ingredients and allergen information. <Link prefetch={false} href="/support" className="inline-flex min-h-11 items-center underline">Contact the store</Link> with product questions.</p>
+          {product.sku ? <p className="mt-4 text-xs text-[var(--sf-ink-faint)]">Product code <span className="sf-mono font-medium text-[var(--sf-ink-muted)]">{product.sku}</span></p> : null}
         </div>
       </div>
       {nutrition ? (
