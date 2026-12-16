@@ -210,7 +210,7 @@ export default function PickupOperationsClient({ slots, clock, parkingSpots, occ
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="inline-flex items-center rounded-md border bg-background shadow-xs">
-                        <button type="button" disabled={isPending} aria-label="Decrease capacity" className={platformButton('ghost', 'icon', 'rounded-r-none')} onClick={() => runAction(`slot-minus-${slot.id}`, async () => {
+                        <button type="button" disabled={isPending || slot.maxOrders <= Math.max(1, slot.currentOrders)} aria-label="Decrease capacity" className={platformButton('ghost', 'icon', 'rounded-r-none')} onClick={() => runAction(`slot-minus-${slot.id}`, async () => {
                           const next = Math.max(slot.currentOrders || 1, slot.maxOrders - 1);
                           must(await updatePickupSlotState({ slotId: slot.id, maxOrders: next }));
                           setMessage(`Reduced capacity for ${slot.startTime}–${slot.endTime}.`);
