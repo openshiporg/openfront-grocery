@@ -13,6 +13,7 @@
     "url": "https://github.com/openshiporg/openfront-grocery/issues"
   },
   "scripts": {
+    "test": "node --test tests/cart-badge-agreement.test.cjs tests/customer-cancel-and-tip.test.cjs tests/department-image.test.cjs tests/family-security.test.cjs tests/invariants-slots-coupons.test.cjs tests/mcp-oauth.test.cjs tests/pickup-decrement.test.cjs tests/product-stock-guard.test.cjs tests/refund-lots.test.cjs tests/shared-dashboard.test.cjs tests/state-machines.test.cjs tests/store-settings-save.test.cjs && node --import tsx --test features/keystone/lib/internal-origin.test.ts features/keystone/lib/keystonePrismaErrors.test.ts features/platform/lib/slotEnded.test.ts features/storefront/lib/nutritionFacts.test.ts tests/dashboard-error-boundary.test.ts tests/graphql-rate-limit.test.ts tests/role-access.test.ts",
     "dev": "keystone build --no-ui && npm run migrate && next dev",
     "build": "keystone build --no-ui && next build",
     "start": "next start",
