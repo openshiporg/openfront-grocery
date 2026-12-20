@@ -28,7 +28,7 @@ export default function CatalogControls({ departments, activeDepartment, search 
   function update(key: string, value?: string | boolean) {
     const params = new URLSearchParams(searchParams?.toString() || '');
     params.delete('page');
-    if (value === undefined || value === '' || value === false || value === 'in-stock') params.delete(key); else params.set(key, String(value));
+    if (value === undefined || value === '' || value === false || (key === 'availability' && value === 'in-stock')) params.delete(key); else params.set(key, String(value));
     start(() => router.push(`${pathname}${params.size ? `?${params}` : ''}`));
   }
   const refinements = (organic ? 1 : 0) + (availability !== 'in-stock' ? 1 : 0) + (sort !== 'name' ? 1 : 0);
