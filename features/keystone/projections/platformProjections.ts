@@ -460,8 +460,8 @@ export async function groceryPlatformPickup(_root: unknown, args: PickupProjecti
   const slotSort = ['pressure', 'capacity'].includes(args.slotSort || '') ? args.slotSort! : 'date';
   const slotParams: unknown[] = [store.id, slotWindowStart];
   const slotConditions = ['"store" = $1', '"date" >= $2'];
-  if (slotView === 'open') slotConditions.push('"isAvailable" = true');
-  if (slotView === 'closed') slotConditions.push('"isAvailable" = false');
+  if (slotView === 'open') slotConditions.push('"isActive" = true');
+  if (slotView === 'closed') slotConditions.push('"isActive" = false');
   if (slotView === 'pressure') slotConditions.push('"maxOrders" > 0 AND COALESCE("currentOrders", 0) * 5 >= "maxOrders" * 4');
   if (search) { slotParams.push(likePattern(search)); slotConditions.push(`("startTime" ILIKE $${slotParams.length} OR "endTime" ILIKE $${slotParams.length} OR to_char("date", 'YYYY-MM-DD') ILIKE $${slotParams.length})`); }
   const slotOrder = slotSort === 'pressure' ? '(COALESCE("currentOrders", 0)::float / NULLIF("maxOrders", 0)) DESC NULLS LAST, "date" ASC, "startTime" ASC, "id" ASC'
@@ -495,7 +495,7 @@ export async function groceryPlatformPickup(_root: unknown, args: PickupProjecti
   };
   const [arrivals, staged, slotRecords] = await Promise.all([
     byIds(arrivalIds), byIds(stagedIds),
-    slotIdRows.length ? context.prisma.pickupSlot.findMany({ where: { id: { in: slotIdRows.map((row) => row.id) } }, select: { id: true, date: true, startTime: true, endTime: true, maxOrders: true, currentOrders: true, isAvailable: true } }) : Promise.resolve([]),
+    slotIdRows.length ? context.prisma.pickupSlot.findMany({ where: { storeId: store.id, id: { in: slotIdRows.map((row) => row.id) } }, select: { id: true, date: true, startTime: true, endTime: true, maxOrders: true, currentOrders: true, isActive: true, isAvailable: true } }) : Promise.resolve([]),
   ]);
   const slotsById = new Map(slotRecords.map((slot) => [slot.id, slot]));
   const slots = slotIdRows.flatMap((row) => slotsById.get(row.id) ? [slotsById.get(row.id)!] : []);

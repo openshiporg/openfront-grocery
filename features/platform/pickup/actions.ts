@@ -9,10 +9,12 @@ export async function updatePickupSlotState(input: {
   slotId: string;
   isAvailable?: boolean;
   maxOrders?: number;
+  expectedMaxOrders: number;
+  expectedActive: boolean;
 }) {
   const response = await keystoneClient(gql`
-    mutation ConfigurePickupSlot($slotId: ID!, $isAvailable: Boolean, $maxOrders: Int, $idempotencyKey: String!) {
-      configurePickupSlot(slotId: $slotId, isAvailable: $isAvailable, maxOrders: $maxOrders, idempotencyKey: $idempotencyKey) { slotId capacity currentBookings isAvailable reused }
+    mutation ConfigurePickupSlot($slotId: ID!, $isAvailable: Boolean, $maxOrders: Int, $expectedMaxOrders: Int!, $expectedActive: Boolean!, $idempotencyKey: String!) {
+      configurePickupSlot(slotId: $slotId, isAvailable: $isAvailable, maxOrders: $maxOrders, expectedMaxOrders: $expectedMaxOrders, expectedActive: $expectedActive, idempotencyKey: $idempotencyKey) { slotId capacity currentBookings isAvailable reused }
     }
   `, { ...input, idempotencyKey: `pickup-slot:${input.slotId}:${input.maxOrders ?? 'same'}:${input.isAvailable ?? 'same'}:${randomUUID()}` });
 

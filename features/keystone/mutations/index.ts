@@ -925,6 +925,7 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         endTime: String!
         maxOrders: Int!
         currentOrders: Int!
+        isActive: Boolean!
         isAvailable: Boolean!
       }
 
@@ -1313,7 +1314,7 @@ export function extendGraphqlSchema(baseSchema: GraphQLSchema) {
         recordOrderItemSubstitution(orderItemId: ID!, substitutedProduct: String!, reason: String, customerApproved: Boolean, idempotencyKey: String!): OrderItemSubstitutionWorkflowResult!
         proposeOrderLineSubstitution(orderId: ID!, lineItemId: ID!, productId: ID!, quantity: String!, unitOfMeasure: String!, reason: String!, idempotencyKey: String!): JSON!
         configureDeliverySlot(slotId: ID!, capacity: Int, deliveryFee: Int, isActive: Boolean, idempotencyKey: String!): StoreCapacityResult!
-        configurePickupSlot(slotId: ID!, maxOrders: Int, isAvailable: Boolean, idempotencyKey: String!): StoreCapacityResult!
+        configurePickupSlot(slotId: ID!, maxOrders: Int, isAvailable: Boolean, expectedMaxOrders: Int, expectedActive: Boolean, idempotencyKey: String!): StoreCapacityResult!
         configureParkingSpot(spotId: ID!, isAvailable: Boolean!, idempotencyKey: String!): StoreCapacityResult!
         adjustInventoryLot(inventoryLotId: ID!, targetQuantityRemaining: Float!, reason: String!, idempotencyKey: String!, note: String): InventoryAdjustmentResult!
         createPurchaseOrderDraft(idempotencyKey: String!, supplierId: ID!, expectedDeliveryDate: String, notes: String, items: [PurchaseOrderDraftItemInput!]!): PurchaseOrderDraftResult!

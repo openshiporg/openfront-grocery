@@ -27,6 +27,7 @@ interface PickupSlotRecord {
   endTime: string;
   maxOrders: number;
   currentOrders: number;
+  isActive: boolean;
   isAvailable: boolean;
 }
 
@@ -68,7 +69,7 @@ interface PickupOperationsClientProps {
 }
 
 const PATH = '/dashboard/platform/pickup';
-const slotViews = [{ value: 'all', label: 'All slots' }, { value: 'open', label: 'Open' }, { value: 'closed', label: 'Closed' }, { value: 'pressure', label: '80%+ booked' }];
+const slotViews = [{ value: 'all', label: 'All slots' }, { value: 'open', label: 'Enabled' }, { value: 'closed', label: 'Closed' }, { value: 'pressure', label: '80%+ booked' }];
 
 export default function PickupOperationsClient({ slots, clock, parkingSpots, occupiedSpotIds: occupiedIds, waitingOrders, readyOrders, waitingTotal, readyTotal, slotTotal, search, slotView, slotSort, params, arrivalPager, stagedPager, slotPager }: PickupOperationsClientProps) {
   const router = useRouter();
@@ -201,7 +202,7 @@ export default function PickupOperationsClient({ slots, clock, parkingSpots, occ
                     <div className="min-w-0 space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="text-sm font-medium">{formatCalendarDate(slot.date)} · <span className="tabular-nums">{slot.startTime}–{slot.endTime}</span></p>
-                        <PlatformStatusBadge status={slot.isAvailable && !ended ? 'active' : 'closed'} label={ended ? 'Ended' : slot.isAvailable ? 'Open' : 'Closed'} />
+                        <PlatformStatusBadge status={slot.isAvailable && !ended ? 'active' : 'closed'} label={ended ? 'Ended' : !slot.isActive ? 'Closed' : slot.isAvailable ? 'Open' : 'Full'} />
                       </div>
                       <div className="flex items-center gap-3">
                         <div className="max-w-56 flex-1"><PlatformMeter value={slot.currentOrders} max={slot.maxOrders} label={`Slot pressure ${pressure}%`} /></div>
@@ -212,12 +213,12 @@ export default function PickupOperationsClient({ slots, clock, parkingSpots, occ
                       <div className="inline-flex items-center rounded-md border bg-background shadow-xs">
                         <button type="button" disabled={isPending || slot.maxOrders <= Math.max(1, slot.currentOrders)} aria-label="Decrease capacity" className={platformButton('ghost', 'icon', 'rounded-r-none')} onClick={() => runAction(`slot-minus-${slot.id}`, async () => {
                           const next = Math.max(slot.currentOrders || 1, slot.maxOrders - 1);
-                          must(await updatePickupSlotState({ slotId: slot.id, maxOrders: next }));
+                          must(await updatePickupSlotState({ slotId: slot.id, expectedMaxOrders: slot.maxOrders, expectedActive: slot.isActive, maxOrders: next }));
                           setMessage(`Reduced capacity for ${slot.startTime}–${slot.endTime}.`);
                         })}><Minus aria-hidden="true" /></button>
                         <span className="min-w-10 border-x px-2 text-center text-xs font-semibold tabular-nums">{slot.maxOrders}</span>
                         <button type="button" disabled={isPending} aria-label="Increase capacity" className={platformButton('ghost', 'icon', 'rounded-l-none')} onClick={() => runAction(`slot-plus-${slot.id}`, async () => {
-                          must(await updatePickupSlotState({ slotId: slot.id, maxOrders: slot.maxOrders + 1 }));
+                          must(await updatePickupSlotState({ slotId: slot.id, expectedMaxOrders: slot.maxOrders, expectedActive: slot.isActive, maxOrders: slot.maxOrders + 1 }));
                           setMessage(`Increased capacity for ${slot.startTime}–${slot.endTime}.`);
                         })}><Plus aria-hidden="true" /></button>
                       </div>
@@ -225,12 +226,15 @@ export default function PickupOperationsClient({ slots, clock, parkingSpots, occ
                         type="button"
                         disabled={isPending}
                         onClick={() => runAction(`slot-toggle-${slot.id}`, async () => {
-                          must(await updatePickupSlotState({ slotId: slot.id, isAvailable: !slot.isAvailable }));
-                          setMessage(`${slot.isAvailable ? 'Closed' : 'Re-opened'} pickup slot ${slot.startTime}–${slot.endTime}.`);
+                          const result = must(await updatePickupSlotState({
+                            slotId: slot.id, expectedMaxOrders: slot.maxOrders, expectedActive: slot.isActive, isAvailable: !slot.isActive,
+                          }));
+                          const state = slot.isActive ? 'Closed' : result.configurePickupSlot.isAvailable ? 'Re-opened' : 'Enabled but full';
+                          setMessage(`${state} pickup slot ${slot.startTime}–${slot.endTime}.`);
                         })}
-                        className={platformButton(slot.isAvailable ? 'ghost' : 'secondary', 'sm')}
+                        className={platformButton(slot.isActive ? 'ghost' : 'secondary', 'sm')}
                       >
-                        {slot.isAvailable ? 'Close' : 'Open'}
+                        {slot.isActive ? 'Close' : slot.currentOrders >= slot.maxOrders ? 'Enable' : 'Open'}
                       </button>
                     </div>
                   </div>

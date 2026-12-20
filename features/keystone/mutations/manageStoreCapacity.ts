@@ -23,7 +23,7 @@ export async function configureDeliverySlot(_root: unknown, args: { slotId: stri
   }, { isolationLevel: 'ReadCommitted' as any });
 }
 
-export async function configurePickupSlot(_root: unknown, args: { slotId: string; maxOrders?: number; isAvailable?: boolean; idempotencyKey: string }, context: Context) {
+export async function configurePickupSlot(_root: unknown, args: { slotId: string; maxOrders?: number; isAvailable?: boolean; expectedMaxOrders?: number | null; expectedActive?: boolean | null; idempotencyKey: string }, context: Context) {
   await assertDelivery(context); const store = await requireSessionStore(context); const eventKey = key(args.idempotencyKey);
   return context.transaction(async tx => {
     await tx.prisma.$queryRawUnsafe('SELECT "id" FROM "PickupSlot" WHERE "id" = $1 FOR UPDATE', args.slotId);
@@ -33,6 +33,11 @@ export async function configurePickupSlot(_root: unknown, args: { slotId: string
     if (!Number.isInteger(maxOrders) || maxOrders < 1 || maxOrders < (slot.currentOrders || 0)) throw publicError('Maximum orders cannot be below current orders', 'CAPACITY_REFUSED');
     const derivedAvailability = active && (slot.currentOrders || 0) < maxOrders;
     const reused = maxOrders === slot.maxOrders && active === slot.isActive && derivedAvailability === slot.isAvailable;
+    // Compare the configuration under the slot lock. A repeated target remains a no-op.
+    if (!reused && ((args.expectedMaxOrders != null && args.expectedMaxOrders !== slot.maxOrders) ||
+        (args.expectedActive != null && args.expectedActive !== slot.isActive))) {
+      throw publicError('Pickup slot changed. Refresh before editing capacity.', 'CAPACITY_REFUSED');
+    }
     const updated = reused ? slot : await tx.prisma.pickupSlot.update({ where: { id: slot.id }, data: { maxOrders, isActive: active, isAvailable: derivedAvailability } });
     return { slotId: slot.id, capacity: updated.maxOrders, currentBookings: updated.currentOrders || 0, isAvailable: updated.isAvailable, fee: 0, reused };
   }, { isolationLevel: 'ReadCommitted' as any });
