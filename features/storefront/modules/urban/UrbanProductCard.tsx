@@ -8,7 +8,8 @@ import { useMarketBasket } from '../market/MarketBasket';
 import { formatMoney, formatUnit, UrbanProductArtwork } from './UrbanPrimitives';
 
 /** Rigel quick-add tile: soft grey card, photo, name, price per unit and a one-tap add. */
-export default function UrbanProductCard({ product, eager = false }: { product: GroceryProduct; featured?: boolean; eager?: boolean }) {
+export default function UrbanProductCard({ product, catalogQuery = '', eager = false }: { product: GroceryProduct; catalogQuery?: string; featured?: boolean; eager?: boolean }) {
+  const detailHref = `/products/${product.handle}${catalogQuery}`;
   const { cart, busy, change } = useMarketBasket();
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -23,11 +24,11 @@ export default function UrbanProductCard({ product, eager = false }: { product: 
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not update your cart. Try again.'); }
   }
   return <article className="rg-tile group min-w-0 transition-shadow duration-[var(--sf-dur-fast)] hover:shadow-[var(--sf-shadow-2)]">
-    <Link prefetch={false} href={`/products/${product.handle}`} tabIndex={-1} aria-hidden="true" className="relative block aspect-[1/0.92] overflow-hidden rounded-t-[var(--sf-radius-lg)]">
+    <Link prefetch={false} href={detailHref} tabIndex={-1} aria-hidden="true" className="relative block aspect-[1/0.92] overflow-hidden rounded-t-[var(--sf-radius-lg)]">
       <UrbanProductArtwork product={product} eager={eager} className="transition-transform duration-[var(--sf-dur-slow)] ease-[var(--sf-ease-out)] group-hover:scale-[1.03]" />
     </Link>
     <div className="flex flex-1 flex-col px-2 pb-2 pt-1 sm:px-2.5 sm:pb-2.5">
-      <Link prefetch={false} href={`/products/${product.handle}`} className="flex min-h-11 items-center after:absolute after:inset-0 after:rounded-[var(--sf-radius-lg)] after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-[var(--sf-focus)] focus-visible:after:[outline-style:solid]">
+      <Link prefetch={false} href={detailHref} className="flex min-h-11 items-center after:absolute after:inset-0 after:rounded-[var(--sf-radius-lg)] after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-[var(--sf-focus)] focus-visible:after:[outline-style:solid]">
         <h3 className="line-clamp-2 text-sm font-medium leading-5 tracking-normal text-[var(--sf-ink)] sm:text-base">
           {product.name}{note ? <span className="text-[var(--sf-ink-muted)]"> ({note})</span> : null}
         </h3>

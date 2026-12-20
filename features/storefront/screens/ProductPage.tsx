@@ -6,12 +6,13 @@ import { getProductByHandle } from '../lib/data/products';
 import { getShoppingLists } from '../lib/data/lists';
 import { getUser } from '../lib/data/user';
 import { storefrontMetadata } from '../lib/metadata';
+import { catalogPageHref, parseCatalogPage } from '../lib/catalogPagination';
 import { nutritionFacts } from '../lib/nutritionFacts';
 import ProductActions from '../modules/products/components/product-actions';
 import { ArrowRight, Leaf } from 'lucide-react';
 import { UrbanBreadcrumb, UrbanContainer, UrbanPageShell, UrbanPrice, UrbanProductArtwork, formatMoney, perUnitLabel } from '../modules/urban/UrbanPrimitives';
 
-type Props = { params: Promise<{ slug: string; countryCode?: string }> };
+type Props = { params: Promise<{ slug: string; countryCode?: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> };
 function plainDescription(description: unknown): string {
   if (typeof description === 'string') return description;
   if (Array.isArray(description)) return description.map(plainDescription).filter(Boolean).join(' ');
@@ -46,6 +47,12 @@ export async function ProductPage(props: Props) {
   const { slug } = await props.params;
   const [product, user, shoppingLists] = await Promise.all([getProductByHandle(slug), getUser(), getShoppingLists()]);
   if (!product) notFound();
+  const query = await props.searchParams;
+  const scalar = (key: string) => typeof query?.[key] === 'string' ? query[key] : undefined;
+  const shopHref = catalogPageHref('/products', {
+    department: scalar('department'), sort: scalar('sort'), search: scalar('search'),
+    availability: scalar('availability'), organic: scalar('organic'),
+  }, parseCatalogPage(scalar('page')));
   const measured = ['weight', 'volume'].includes(product.pricingMethod || '');
   const hasSavings = typeof product.compareAtPrice === 'number' && product.compareAtPrice > product.price;
   const description = plainDescription(product.description);
@@ -53,7 +60,7 @@ export async function ProductPage(props: Props) {
   const nutrition = facts && (facts.rows.length || facts.servingSize) ? facts : null;
   return <UrbanPageShell><UrbanContainer className="space-y-10 py-2 sm:space-y-16 sm:py-8">
     <div className="space-y-2 sm:space-y-5">
-      <UrbanBreadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Shop', href: '/products' }, ...(product.department ? [{ label: product.department.name, href: `/departments/${product.department.handle}` }] : []), { label: product.name }]} />
+      <UrbanBreadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Shop', href: shopHref }, ...(product.department ? [{ label: product.department.name, href: `/departments/${product.department.handle}` }] : []), { label: product.name }]} />
       <section className="grid items-start gap-2 sm:gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
         <div className="relative overflow-hidden rounded-[var(--sf-radius-lg)] bg-[var(--sf-paper-3)] md:sticky md:top-[calc(var(--sf-header-offset)+1rem)]">
           <div className="aspect-[5/4] sm:aspect-square"><UrbanProductArtwork product={product} eager /></div>

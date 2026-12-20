@@ -70,7 +70,7 @@ export async function ProductsPage(props: {
               <Link href={catalogPageHref('/products', { ...pageParams, availability: 'all' }, 1)} className="inline-flex min-h-11 items-center font-medium text-[var(--sf-ink)] underline underline-offset-4">Show sold out</Link>
             </p>
           ) : null}
-          <UrbanProductGrid products={products} columns="narrow" />
+          <UrbanProductGrid products={products} columns="narrow" catalogQuery={catalogPageHref('', pageParams, page)} />
           {totalPages > 1 ? (
             <div className="mt-10 border-t border-[var(--sf-rule)]">
               <UrbanPager
