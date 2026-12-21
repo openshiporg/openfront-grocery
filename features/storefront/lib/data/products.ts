@@ -126,7 +126,12 @@ export const getProductByHandle = cache(async function getProductByHandle(handle
     }
   `, { handle }, { cache: 'no-store' });
   throwGraphQLErrors(errors);
-  return data?.publicGroceryProduct ? mapProduct(data.publicGroceryProduct) : null;
+  const product = data?.publicGroceryProduct;
+  if (product === null) return null;
+  if (!product || product.handle !== handle.trim() || typeof product.id !== 'string' || !product.id || typeof product.title !== 'string') {
+    throw new Error('This product could not be loaded.');
+  }
+  return mapProduct(product);
 });
 
 export async function getProductsByIds(ids: string[]): Promise<{ products: GroceryProduct[] }> {

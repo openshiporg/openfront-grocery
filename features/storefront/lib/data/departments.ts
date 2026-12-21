@@ -61,8 +61,14 @@ export const getDepartmentByHandle = cache(async function getDepartmentByHandle(
       }
     `, { handle }, { next: { revalidate: 600 } });
     throwGraphQLErrors(errors);
-    if (!data?.departments) throw new Error('This aisle could not be loaded.');
-    return data.departments[0] ? withDepartmentImage(data.departments[0]) : null;
+    const rows = data?.departments;
+    if (!Array.isArray(rows)) throw new Error('This aisle could not be loaded.');
+    if (rows.length === 0) return null;
+    const aisle = rows[0];
+    if (rows.length !== 1 || aisle?.handle !== handle || typeof aisle.id !== 'string' || !aisle.id || typeof aisle.name !== 'string') {
+      throw new Error('This aisle could not be loaded.');
+    }
+    return withDepartmentImage(aisle);
   } catch (error) {
     console.error('Error fetching department:', error);
     throw error;
