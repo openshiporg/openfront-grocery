@@ -77,6 +77,8 @@ export default function PickupOperationsClient({ slots, clock, parkingSpots, occ
   const [error, setError] = useState<string | null>(null);
   const [pendingKey, setPendingKey] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  // Handing off marks the order delivered for good, so a customer who never checked in takes a second click.
+  const [confirmId, setConfirmId] = useState<string | null>(null);
   const visibleSlots = slots;
   const visibleReady = readyOrders;
   const visibleWaiting = waitingOrders;
@@ -99,6 +101,8 @@ export default function PickupOperationsClient({ slots, clock, parkingSpots, occ
         router.refresh();
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Action failed');
+        // The queue may have moved on, or a lost reply may hide a saved change; show what the server has now.
+        router.refresh();
       } finally {
         setPendingKey(null);
       }
@@ -159,7 +163,7 @@ export default function PickupOperationsClient({ slots, clock, parkingSpots, occ
         {arrivalPager}
       </PlatformSurface>
 
-      <PlatformSurface icon={ShoppingBasket} title="Staged for pickup" count={readyTotal} description="Packed pickup orders marked ready, oldest first, waiting for the customer to check in.">
+      <PlatformSurface icon={ShoppingBasket} title="Staged for pickup" count={readyTotal} description="Packed pickup orders marked ready, oldest first. Customers can check in, or collect at the counter.">
         {visibleReady.length === 0 ? (
           <PlatformEmptyState compact icon={ShoppingBasket} title="Nothing staged" description={search ? 'No ready pickup orders match the search.' : 'Orders appear here once Pick & pack marks them ready for pickup.'} />
         ) : (
@@ -172,6 +176,28 @@ export default function PickupOperationsClient({ slots, clock, parkingSpots, occ
                   <PlatformStatusBadge status="ready_for_pickup" label="Ready" />
                   <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{order.email}</span>
                   <span className="text-xs text-muted-foreground">{metadata.pickupReadyAt ? <PlatformTime relative value={metadata.pickupReadyAt} prefix="Ready" /> : 'Ready time not recorded'}</span>
+                  {confirmId === order.id ? (
+                    <div role="group" aria-label={`Hand off order #${order.displayId}`} className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={isPending}
+                        aria-busy={isPending && pendingKey === `counter-${order.id}`}
+                        onClick={() => runAction(`counter-${order.id}`, async () => {
+                          must(await completePickupOrderHandoff({ orderId: order.id }).catch(() => {
+                            throw new Error(`The handoff of order #${order.displayId} could not be confirmed. Check whether it is still listed before trying again.`);
+                          }));
+                          setConfirmId(null);
+                          setMessage(`Completed counter handoff for order #${order.displayId}.`);
+                        })}
+                        className={platformButton('primary', 'sm')}
+                      >
+                        {isPending && pendingKey === `counter-${order.id}` ? 'Completing…' : 'Confirm handoff'}
+                      </button>
+                      <button type="button" autoFocus disabled={isPending} onClick={() => setConfirmId(null)} className={platformButton('ghost', 'sm')}>Keep staged</button>
+                    </div>
+                  ) : (
+                    <button type="button" disabled={isPending} aria-label={`Hand off order #${order.displayId} at the counter`} onClick={() => setConfirmId(order.id)} className={platformButton('secondary', 'sm')}>Hand off</button>
+                  )}
                 </div>
               );
             })}
