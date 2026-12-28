@@ -60,6 +60,15 @@ export async function OrdersPage({ searchParams }: { searchParams?: Promise<Plat
   const filter = queryValue(params, 'filter') || (orderId ? 'all' : 'active');
   const sort = queryValue(params, 'sort') || 'newest';
 
+  // An exact order ignores the view and search. Keep them for returning to
+  // the queue, but never carry the exact ID into a new status or metric.
+  const queue = { q, filter, sort };
+  const from = Number(queryValue(params, 'returnPage'));
+  const returnPage = Number.isSafeInteger(from) && from > 0 && from <= 1000000 ? from : 1;
+  const detailHref = (order: string, sourcePage: number) =>
+    platformHref(PATH, queue, { order, returnPage: String(sourcePage) });
+  const retryHref = orderId ? detailHref(orderId, returnPage) : orderPageHref(page, queue);
+
   // Search, tab and sort are applied by the server before paging, so every
   // matching order is reachable and counts describe the same set.
   let data: Awaited<ReturnType<typeof platformProjections.orders>> = null;
@@ -70,7 +79,9 @@ export async function OrdersPage({ searchParams }: { searchParams?: Promise<Plat
     loadError = error instanceof Error ? error.message : 'Unable to load orders.';
   }
   const storeCurrencyCode = data?.currencyCode || 'USD';
-  if (data && page > data.totalPages) redirect(orderPageHref(data.totalPages, params));
+  if (data && (!Array.isArray(data.orders) || !Number.isSafeInteger(data.totalOrders) || data.totalOrders < 0 ||
+    !Number.isSafeInteger(data.totalPages) || data.totalPages < 1)) data = null;
+  if (data && page > data.totalPages) redirect(orderId ? retryHref : orderPageHref(data.totalPages, queue));
 
   const orders = data?.orders || [];
   const sales = data?.salesSummary;
@@ -86,19 +97,25 @@ export async function OrdersPage({ searchParams }: { searchParams?: Promise<Plat
         <TaskButton label="Recover checkouts" pendingLabel="Scanning…" successLabel="Recovery scan complete" onRun={reconcileCheckoutTask} icon={<ScanSearch aria-hidden="true" />} />
       </>}
     >
-      {loadError || !data ? <PlatformErrorState description={loadError || 'Orders are unavailable.'} retryHref={PATH} /> : <>
+      {orderId ? <Link className={platformButton('secondary', 'sm')} href={orderPageHref(returnPage, queue)}>Back to orders</Link> : null}
+      {loadError || !data || (!orders.length && data.totalOrders > 0) ? (
+        <div className="space-y-3">
+          <PlatformErrorState description={loadError || 'Orders are unavailable.'} />
+          <a className={platformButton('secondary', 'sm')} href={retryHref}>Retry</a>
+        </div>
+      ) : <>
       <PlatformMetricGrid metrics={[
-        { label: 'Active orders', value: viewCounts.active ?? 0, note: `${data.pending} waiting · ${data.picking} picking`, href: platformHref(PATH, params, { filter: 'active' }) },
-        { label: 'Packed', value: data.packed, note: `${data.outForDelivery} out for delivery`, href: platformHref(PATH, params, { filter: 'packed' }) },
+        { label: 'Active orders', value: viewCounts.active ?? 0, note: `${data.pending} waiting · ${data.picking} picking`, href: platformHref(PATH, queue, { filter: 'active' }) },
+        { label: 'Packed', value: data.packed, note: `${data.outForDelivery} out for delivery`, href: platformHref(PATH, queue, { filter: 'packed' }) },
         { label: 'Estimate less refunds · 30d', value: formatMoney(sales?.thirtyDayNetCents, storeCurrencyCode), note: `${sales?.thirtyDayOrders || 0} orders · avg basket ${formatMoney(sales?.averageBasketCents, storeCurrencyCode)}` },
-        { label: 'Needs payment attention', value: viewCounts.attention ?? 0, note: 'Failed payments or refunds needing review', tone: viewCounts.attention ? 'critical' : 'default', href: platformHref(PATH, params, { filter: 'attention' }) },
+        { label: 'Needs payment attention', value: viewCounts.attention ?? 0, note: 'Failed payments or refunds needing review', tone: viewCounts.attention ? 'critical' : 'default', href: platformHref(PATH, queue, { filter: 'attention' }) },
       ]} />
 
       {(
         <PlatformSurface
           title="Order queue"
           description="Expand a row for lines, totals and actions."
-          tabs={<PlatformTabs path={PATH} params={params} active={filter} label="Order status" tabs={[
+          tabs={<PlatformTabs path={PATH} params={queue} active={orderId ? '' : filter} label="Order status" tabs={[
             { value: 'active', label: 'Active', count: viewCounts.active },
             { value: 'pending', label: 'Pending', count: viewCounts.pending },
             { value: 'picking', label: 'Picking', count: viewCounts.picking },
@@ -122,7 +139,9 @@ export async function OrdersPage({ searchParams }: { searchParams?: Promise<Plat
             resultLabel="matching orders"
           />
 
-          {orders.length === 0 ? (
+          {orderId && orders.length === 0 ? (
+            <PlatformEmptyState icon={ClipboardList} title="Order not found" description="No order in this store matches this link." />
+          ) : orders.length === 0 ? (
             <PlatformEmptyState
               icon={ClipboardList}
               title={q || filter !== 'all' ? 'No matching orders' : 'No orders yet'}
@@ -135,7 +154,7 @@ export async function OrdersPage({ searchParams }: { searchParams?: Promise<Plat
                 <span>Order</span><span>Customer · window</span><span className="text-right">Lines</span><span className="text-right">Total</span><span className="text-right">Placed</span>
               </PlatformListHeader>
               <PlatformList>
-                {orders.map((order) => <OrderRow key={order.id} order={order} timeZone={data?.timezone} canRefund={Boolean(data?.actorCanRefund)} />)}
+                {orders.map((order) => <OrderRow key={order.id} order={order} href={orderId ? undefined : detailHref(order.id, page)} timeZone={data?.timezone} canRefund={Boolean(data?.actorCanRefund)} />)}
               </PlatformList>
             </>
           )}
@@ -154,7 +173,7 @@ export async function OrdersPage({ searchParams }: { searchParams?: Promise<Plat
   );
 }
 
-function OrderRow({ order, timeZone, canRefund }: { order: GroceryPlatformOrder; timeZone?: string; canRefund: boolean }) {
+function OrderRow({ order, href, timeZone, canRefund }: { order: GroceryPlatformOrder; href?: string; timeZone?: string; canRefund: boolean }) {
   const orderMeta = metadata(order);
   const financial = orderFinancialDisplay(order);
   const fulfillmentMethod = orderMeta.fulfillmentMethod === 'pickup' ? 'pickup' : 'delivery';
@@ -165,6 +184,7 @@ function OrderRow({ order, timeZone, canRefund }: { order: GroceryPlatformOrder;
 
   return (
     <PlatformDetails
+      defaultOpen={!href}
       summary={
         <div className={`grid gap-1.5 ${rowGrid}`}>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -191,6 +211,7 @@ function OrderRow({ order, timeZone, canRefund }: { order: GroceryPlatformOrder;
     >
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0 space-y-5">
+          {href ? <Link className={platformButton('secondary', 'sm')} href={href}>View order #{order.displayId}</Link> : null}
           <PlatformFacts columns={4} items={[
             { label: 'Placed', value: <ViewerTime value={order.createdAt} style="datetime" /> },
             { label: fulfillmentMethod === 'pickup' ? 'Pickup window' : 'Delivery window', value: formatFulfillmentPromise(order, timeZone) },
