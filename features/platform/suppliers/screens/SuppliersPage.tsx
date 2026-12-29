@@ -46,7 +46,18 @@ export async function SuppliersPage({ searchParams }: { searchParams?: Promise<P
   // Search, filter and sort run on the server across every supplier.
   try { data = await platformProjections.suppliers(parsePageParam(params.page), 50, q, '', filter, sort); } catch (error) { loadError = error instanceof Error ? error.message : 'Unable to load suppliers.'; }
   const currencyCode = data?.currencyCode || 'USD';
-  const suppliers = data?.suppliers || [];
+  const suppliers = Array.isArray(data?.suppliers) ? data.suppliers : [];
+  const page = parsePageParam(params.page);
+  const collection = data?.pagination?.collections?.suppliers;
+  const pageHref = (target: number) => platformHref(PATH, { q, filter, sort }, { page: String(target) });
+  // Rows and counts are separate reads. Keep returned suppliers and their open edits mounted.
+  const paging = collection && Number.isSafeInteger(collection.total) && collection.total >= 0 &&
+    collection.totalPages === Math.max(1, Math.ceil(collection.total / 50)) &&
+    data?.pagination.page === page && data.pagination.pageSize === 50 ? collection : null;
+  const unavailable = !Array.isArray(data?.suppliers) || (!suppliers.length &&
+    (!paging || (paging.total > 0 && page <= paging.totalPages)));
+  const showCount = paging && page <= paging.totalPages &&
+    (!suppliers.length || paging.total >= (page - 1) * 50 + suppliers.length);
   const counts = data?.viewCounts;
 
   return (
@@ -68,7 +79,12 @@ export async function SuppliersPage({ searchParams }: { searchParams?: Promise<P
         </PlatformDisclosure>
       )}
 
-      {loadError ? <PlatformErrorState description={loadError} retryHref={PATH} /> : (
+      {loadError || unavailable ? (
+        <div className="space-y-3">
+          <PlatformErrorState description={loadError || 'Suppliers are unavailable.'} />
+          <a className={platformButton('secondary', 'sm')} href={pageHref(page)}>Retry</a>
+        </div>
+      ) : (
         <PlatformSurface
           icon={Factory}
           title="Supplier roster"
@@ -89,9 +105,14 @@ export async function SuppliersPage({ searchParams }: { searchParams?: Promise<P
             preserve={{ filter }}
             sort={sort}
             sortOptions={[{ value: 'name', label: 'Name A–Z' }, { value: 'minimum', label: 'Highest minimum' }, { value: 'products', label: 'Most linked products' }]}
-            resultCount={data?.pagination.collections.suppliers?.total ?? suppliers.length}
+            resultCount={showCount ? paging.total : undefined}
           />
-          {suppliers.length === 0 ? (
+          {!suppliers.length && paging && page > paging.totalPages ? (
+            <PlatformEmptyState icon={Factory} title="This page is no longer available" description="The supplier list has changed."
+              action={<PlatformLinkButton href={pageHref(paging.totalPages)}>Go to page {paging.totalPages}</PlatformLinkButton>} />
+          ) : !suppliers.length && !q && filter === 'all' ? (
+            <PlatformEmptyState icon={Factory} title="No suppliers yet" description="Add a supplier above." />
+          ) : suppliers.length === 0 ? (
             <PlatformEmptyState icon={Factory} title="No matching suppliers" description="Reset the filters, or add a supplier above." />
           ) : (
             <>
@@ -145,7 +166,7 @@ export async function SuppliersPage({ searchParams }: { searchParams?: Promise<P
               </PlatformList>
             </>
           )}
-          <PlatformPageLinks pagination={data?.pagination} path={PATH} searchParams={params} />
+          {showCount ? <PlatformPageLinks pagination={data?.pagination} path={PATH} searchParams={params} /> : null}
         </PlatformSurface>
       )}
     </PlatformPage>
