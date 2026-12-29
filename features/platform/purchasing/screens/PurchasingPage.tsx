@@ -20,6 +20,7 @@ import {
   PlatformSurface,
   PlatformTabs,
   PlatformToolbar,
+  platformButton,
   platformHref,
   platformTable,
   queryValue,
@@ -62,7 +63,19 @@ export async function PurchasingPage({ searchParams }: { searchParams?: Promise<
     productOptions = productOptionsResult.value.flatMap(({ id, title }) => title ? [{ id, title }] : []);
   }
   const currencyCode = data?.currencyCode || 'USD';
-  const orders = data?.purchaseOrders || [];
+  const orders = Array.isArray(data?.purchaseOrders) ? data.purchaseOrders : [];
+  const page = parsePageParam(params.page);
+  const collection = data?.pagination?.collections?.purchaseOrders;
+  const pageHref = (target: number) => platformHref(PATH, { q, supplier: supplierId, filter, sort }, { page: String(target) });
+  // Counts and rows are read separately. Never unmount a returned PO (and its
+  // unsent receiving entry) just because the count changed between reads.
+  const paging = collection && Number.isSafeInteger(collection.total) && collection.total >= 0 &&
+    collection.totalPages === Math.max(1, Math.ceil(collection.total / 50)) &&
+    data?.pagination.page === page && data.pagination.pageSize === 50 ? collection : null;
+  const unavailable = !Array.isArray(data?.purchaseOrders) || (!orders.length &&
+    (!paging || (paging.total > 0 && page <= paging.totalPages)));
+  const showCount = paging && page <= paging.totalPages &&
+    (!orders.length || paging.total >= (page - 1) * 50 + orders.length);
   const counts = data?.statusCounts || {};
   const supplierName = supplierId ? orders.find((order) => order.supplier?.id === supplierId)?.supplier?.name || supplierOptions?.find((supplier) => supplier.id === supplierId)?.name : null;
   const draftReady = Boolean(data && supplierOptions && productOptions && supplierOptions.length > 0 && productOptions.length > 0);
@@ -81,7 +94,7 @@ export async function PurchasingPage({ searchParams }: { searchParams?: Promise<
         { label: 'Open order value', value: formatMoney(data.openCommittedCents, currencyCode), note: 'Draft, sent and confirmed orders' },
       ]} /> : null}
 
-      {data && (supplierOptions === null || productOptions === null) ? <PlatformErrorState title="Can’t create drafts right now" description="Supplier or product options could not be loaded. The purchase order list is still available." /> : null}
+      {data && (supplierOptions === null || productOptions === null) ? <PlatformErrorState title="Can’t create drafts right now" description={unavailable ? 'Supplier or product options could not be loaded.' : 'Supplier or product options could not be loaded. The purchase order list is still available.'} /> : null}
       {data && supplierOptions && productOptions && !draftReady ? <PlatformFeedback tone="info">Add at least one supplier and one product before creating a purchase order.</PlatformFeedback> : null}
       {draftReady && supplierOptions && productOptions ? (
         <PlatformDisclosure id="create-po" icon={FilePlus2} title="Create purchase order" description="Choose a supplier, add product lines with quantities and unit costs, then send it from the list below." defaultOpen={(counts.all ?? 0) === 0}>
@@ -89,7 +102,12 @@ export async function PurchasingPage({ searchParams }: { searchParams?: Promise<
         </PlatformDisclosure>
       ) : null}
 
-      {loadError ? <PlatformErrorState description={loadError} retryHref={PATH} /> : (
+      {loadError || unavailable ? (
+        <div className="space-y-3">
+          <PlatformErrorState description={loadError || 'Purchase orders are unavailable.'} />
+          <a href={pageHref(page)} className={platformButton('secondary', 'sm')}>Retry</a>
+        </div>
+      ) : (
         <PlatformSurface
           icon={ClipboardList}
           title="Purchase orders"
@@ -116,10 +134,15 @@ export async function PurchasingPage({ searchParams }: { searchParams?: Promise<
             preserve={{ filter, supplier: supplierId }}
             sort={sort}
             sortOptions={[{ value: 'newest', label: 'Newest first' }, { value: 'oldest', label: 'Oldest first' }, { value: 'eta', label: 'ETA soonest' }, { value: 'value', label: 'Highest value' }]}
-            resultCount={data?.pagination.collections.purchaseOrders?.total ?? orders.length}
+            resultCount={showCount ? paging.total : undefined}
           />
-          {orders.length === 0 ? (
-            <PlatformEmptyState icon={ClipboardList} title="No matching purchase orders" description={(counts.all ?? 0) > 0 ? 'Nothing matches the current tab or search.' : 'Create the first purchase order above to start receiving stock.'} />
+          {!orders.length && paging && page > paging.totalPages ? (
+            <PlatformEmptyState icon={ClipboardList} title="This page is no longer available" description="The purchase order list has changed."
+              action={<PlatformLinkButton href={pageHref(paging.totalPages)}>Go to page {paging.totalPages}</PlatformLinkButton>} />
+          ) : !orders.length && !q && !supplierId && counts.all === 0 && (filter === 'open' || filter === 'all') ? (
+            <PlatformEmptyState icon={ClipboardList} title="No purchase orders yet" description="There are no purchase orders for this store." />
+          ) : orders.length === 0 ? (
+            <PlatformEmptyState icon={ClipboardList} title="No matching purchase orders" description="Nothing matches the selected filters." />
           ) : (
             <>
               <PlatformListHeader className={rowGrid}>
@@ -183,7 +206,7 @@ export async function PurchasingPage({ searchParams }: { searchParams?: Promise<
               </PlatformList>
             </>
           )}
-          <PlatformPageLinks pagination={data?.pagination} path={PATH} searchParams={params} />
+          {showCount ? <PlatformPageLinks pagination={data?.pagination} path={PATH} searchParams={params} /> : null}
         </PlatformSurface>
       )}
 
