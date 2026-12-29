@@ -45,6 +45,9 @@ export async function InventoryPage({ searchParams }: { searchParams?: Promise<P
   try { data = await platformProjections.inventory(parsePageParam(params.page), 50, q, '', filter, sort); } catch (error) { loadError = error instanceof Error ? error.message : 'Unable to load inventory.'; }
   const lots = data?.inventoryLots || [];
   const lotCounts = data?.lotViewCounts;
+  // Rows, the filtered total and the selected tab count are independent reads.
+  const confirmedEmpty = data?.pagination.collections.inventoryLots?.total === 0
+    && lotCounts?.[filter as keyof NonNullable<typeof lotCounts>] === 0;
   const products = data?.products || [];
   const lowStock = products.filter((product) => typeof product.stockQuantity === 'number' && typeof product.lowStockThreshold === 'number' && product.stockQuantity <= product.lowStockThreshold);
   const mismatch = products.filter((product) => Number(product.stockQuantity || 0) !== product.recordedStockQuantity);
@@ -92,8 +95,8 @@ export async function InventoryPage({ searchParams }: { searchParams?: Promise<P
             {lots.length === 0 ? (
               <PlatformEmptyState
                 icon={Boxes}
-                title={filter === 'attention' && !q ? 'No lots need attention' : 'No matching lots'}
-                description={filter === 'attention' && !q ? 'No lot with stock is expired or expiring within 7 days.' : 'Reset filters, or receive stock through Purchasing.'}
+                title={!confirmedEmpty ? 'No lots shown on this page' : filter === 'attention' && !q ? 'No lots need attention' : 'No matching lots'}
+                description={!confirmedEmpty ? 'The lot list and totals may have changed.' : filter === 'attention' && !q ? 'No lot with stock is expired or expiring within 7 days.' : 'Reset filters, or receive stock through Purchasing.'}
                 action={<PlatformLinkButton href={platformHref(PATH, {}, { filter: 'all' })} size="sm">Show all lots</PlatformLinkButton>}
               />
             ) : (
