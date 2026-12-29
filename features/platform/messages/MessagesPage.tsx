@@ -27,14 +27,16 @@ export async function MessagesPage({ searchParams }: { searchParams?: Promise<Re
   const data = result.success ? result.data : null;
   const totalPages = data ? Math.max(1, Math.ceil(data.contactMessagesCount / 25)) : 1;
   return <PlatformPage title="Customer inbox" breadcrumb="Customer inbox" description="Messages shoppers send from the Help page: order problems, change requests, replacements and refund questions. Reply by email or phone, then record the follow-up here.">
-    {!data ? <PlatformErrorState title="The inbox is unavailable" description={result.success ? 'Messages could not be read.' : result.error} retryHref={PATH} /> : <>
+    {!data ? <PlatformErrorState title="The inbox is unavailable" description={result.success ? 'Messages could not be read.' : result.error} retryHref={`${PATH}?filter=${filter}&page=${page}`} /> : <>
       <PlatformMetricGrid metrics={[
         { label: 'New', value: data.newCount, note: 'Not yet picked up', tone: data.newCount ? 'warning' : 'default', href: `${PATH}?filter=new` },
         { label: 'In progress', value: data.progressCount, note: 'Being handled', href: `${PATH}?filter=in_progress` },
       ]} />
       <nav aria-label="Message filters" className="flex flex-wrap gap-2 text-sm">{FILTERS.map(([key, label]) => <Link key={key} href={`${PATH}?filter=${key}`} aria-current={filter === key ? 'page' : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-3 py-1.5 font-medium md:min-h-0 ${filter === key ? 'border-foreground bg-foreground text-background' : 'hover:bg-muted'}`}>{label}</Link>)}</nav>
       <PlatformSurface icon={Inbox} title="Messages" count={data.contactMessagesCount} description="Newest first. Each message keeps the sender's reference.">
-        {data.contactMessages.length === 0 ? <PlatformEmptyState compact icon={Inbox} title="No messages here" description="Messages from the storefront Help page appear here." /> : <div className="divide-y">
+        {data.contactMessages.length === 0 ? <PlatformEmptyState compact icon={Inbox}
+          title={data.contactMessagesCount === 0 ? 'No messages here' : 'No messages shown on this page'}
+          description={data.contactMessagesCount === 0 ? 'Messages from the storefront Help page appear here.' : 'Other pages may have matching messages.'} /> : <div className="divide-y">
           {data.contactMessages.map((message) => <article key={message.id} className="space-y-3 px-4 py-4 md:px-5">
             <div className="flex flex-wrap items-center gap-2">
               <p className="min-w-0 font-medium">{message.subject || message.topic}</p>
