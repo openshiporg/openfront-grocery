@@ -34,6 +34,27 @@ const PATH = '/dashboard/platform/inventory';
 const rowGrid = 'md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_8.5rem_7.5rem] md:items-center md:gap-3';
 const unitLabel = (unit?: string | null) => unit || 'each';
 
+function inventoryRetryHref(params: PlatformSearchParams, search: string) {
+  // pageArgs trims before taking 100 UTF-16 units. Don't change a significant
+  // trailing space or a split surrogate on the next read.
+  const q = search.slice(0, 100);
+  const filter = queryValue(params, 'filter');
+  if (new URLSearchParams({ q }).get('q')?.trim() !== q) return undefined;
+  // The projection indexes a plain object, so inherited keys aren't ordinary unknown views.
+  if (Object.prototype.hasOwnProperty.call(Object.prototype, filter)) return undefined;
+
+  const sort = queryValue(params, 'sort');
+  const rawPage = queryValue(params, 'page').trim();
+  const page = parsePageParam(rawPage);
+  return platformHref(PATH, {}, {
+    q,
+    // Missing filter means attention. Other unknown views apply no lot restriction.
+    filter: !filter || ['attention', 'expired', 'expiring', 'empty'].includes(filter) ? filter : 'all',
+    sort: ['expiry', 'quantity', 'product'].includes(sort) ? sort : undefined,
+    page: page > 1 || /^0{0,5}1$/.test(rawPage) ? String(page) : undefined,
+  });
+}
+
 export async function InventoryPage({ searchParams }: { searchParams?: Promise<PlatformSearchParams> | PlatformSearchParams } = {}) {
   const params = searchParams ? await searchParams : {};
   const q = queryValue(params, 'q').trim();
@@ -43,6 +64,7 @@ export async function InventoryPage({ searchParams }: { searchParams?: Promise<P
   let loadError: string | null = null;
   // Search, lot state and sort run on the server across every lot in the store.
   try { data = await platformProjections.inventory(parsePageParam(params.page), 50, q, '', filter, sort); } catch (error) { loadError = error instanceof Error ? error.message : 'Unable to load inventory.'; }
+  const retryHref = loadError ? inventoryRetryHref(params, q) : undefined;
   const lots = data?.inventoryLots || [];
   const lotCounts = data?.lotViewCounts;
   // Rows, the filtered total and the selected tab count are independent reads.
@@ -70,7 +92,12 @@ export async function InventoryPage({ searchParams }: { searchParams?: Promise<P
       ]} /> : null}
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
-        {loadError ? <PlatformErrorState description={loadError} retryHref={PATH} /> : (
+        {loadError ? (
+          <PlatformErrorState
+            description={retryHref ? loadError : 'This search can’t be retried exactly. Change the search or filter and try again.'}
+            retryHref={retryHref}
+          />
+        ) : (
           <PlatformSurface
             icon={Boxes}
             title="Inventory lots"
