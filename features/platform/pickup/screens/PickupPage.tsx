@@ -10,6 +10,30 @@ import { getStore } from '@/features/storefront/lib/data/store';
 
 const PATH = '/dashboard/platform/pickup';
 
+function pickupRetryHref(params: Record<string, string | string[] | undefined>, search: string) {
+  // pageArgs trims, then takes 100 UTF-16 units. Re-entry must not trim a
+  // significant final space or replace a split surrogate with U+FFFD.
+  const q = search.slice(0, 100);
+  if (new URLSearchParams({ q }).get('q')?.trim() !== q) return undefined;
+
+  const slots = queryValue(params, 'slots');
+  const sort = queryValue(params, 'slotSort');
+  const page = (key: string) => {
+    const raw = queryValue(params, key).trim();
+    const value = parsePageParam(raw);
+    // The parser also returns 1 for missing and invalid input.
+    return value > 1 || /^0{0,5}1$/.test(raw) ? String(value) : undefined;
+  };
+  return platformHref(PATH, {
+    q,
+    slots: ['all', 'open', 'closed', 'pressure'].includes(slots) ? slots : undefined,
+    slotSort: ['date', 'pressure', 'capacity'].includes(sort) ? sort : undefined,
+    arrivalPage: page('arrivalPage'),
+    stagedPage: page('stagedPage'),
+    slotPage: page('slotPage'),
+  });
+}
+
 function queuePager(pagination: PlatformPagination, pageParam: 'arrivalPage' | 'stagedPage' | 'slotPage',
   collection: string, rows: number, params: Record<string, string | string[] | undefined>) {
   const { page } = pagination;
@@ -48,6 +72,7 @@ export async function PickupPage({searchParams}: {searchParams?: Promise<Record<
   // The pickup projection does not carry the Store timezone; the public store settings do.
   const timezone = await getStore().then((store) => store.timezone || null).catch(() => null);
   const summary = data?.summary;
+  const retryHref = loadError || !data ? pickupRetryHref(params, q) : undefined;
 
   return (
     <PlatformPage
@@ -62,7 +87,12 @@ export async function PickupPage({searchParams}: {searchParams?: Promise<Record<
         { label: 'Open order capacity', value: summary.openCapacity, note: `Across open slots · ${summary.highPressureSlots} busy`, tone: summary.highPressureSlots ? 'warning' : 'default' },
         { label: 'Parking spots in use', value: `${summary.parkingInUse}/${summary.parkingSpots}`, note: 'Occupied or closed', tone: summary.parkingSpots && summary.parkingInUse === summary.parkingSpots ? 'warning' : 'default' },
       ]} /> : null}
-      {loadError || !data ? <PlatformErrorState description={loadError || 'Pickup could not be loaded.'} retryHref={PATH} /> : <>
+      {loadError || !data ? (
+        <PlatformErrorState
+          description={retryHref ? (loadError || 'Pickup could not be loaded.') : 'This search can’t be retried exactly. Shorten the search and try again.'}
+          retryHref={retryHref}
+        />
+      ) : <>
         <div className="overflow-hidden rounded-xl border bg-card shadow-xs [&>form]:border-b-0">
           <PlatformToolbar path={PATH} search={q} searchPlaceholder="Order number, customer email, spot, vehicle, or slot date/time"
             preserve={{ slots: queryValue(params, 'slots'), slotSort: queryValue(params, 'slotSort') }} />
