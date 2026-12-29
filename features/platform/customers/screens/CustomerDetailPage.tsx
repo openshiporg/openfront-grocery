@@ -6,6 +6,9 @@ import { PlatformErrorState, PlatformFacts, PlatformPage, PlatformStatusBadge, P
 import { formatMoney } from '@/features/platform/lib/format';
 import { keystoneClient } from '@/features/platform/lib/platformClient';
 
+import type { PlatformSearchParams } from '@/features/platform/components/PlatformPrimitives';
+import { customerDirectoryLinks } from './customerDirectoryLinks';
+
 type CustomerDetail = {
   id: string; name: string; email: string; createdAt: string | null; privacyErasedAt: string | null;
   orderCount: number; shoppingListCount: number; addressCount: number;
@@ -13,17 +16,19 @@ type CustomerDetail = {
 };
 
 /** One shopper's account and recent orders, for staff who manage customers in this store. */
-export async function CustomerDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export async function CustomerDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams?: Promise<PlatformSearchParams> }) {
+  const { directory, detail, searched } = customerDirectoryLinks(await searchParams || {}, false);
+  const back = <Link className={platformButton('secondary', 'md')} href={directory}>{searched ? 'Customers without search' : 'Back to customers'}</Link>;
   const { id } = await params;
   const response = await keystoneClient<{ groceryPlatformCustomer: CustomerDetail | null }>(
     'query($id:ID!){groceryPlatformCustomer(id:$id){id name email createdAt privacyErasedAt orderCount shoppingListCount addressCount recentOrders{id displayId status totalCents currencyCode createdAt}}}',
     { id }, { cache: 'no-store' },
   );
-  if (!response.success) return <PlatformPage title="Customer" breadcrumb="Customer"><PlatformErrorState description={response.error || 'This customer could not be loaded.'} retryHref={`/dashboard/platform/customers/${encodeURIComponent(id)}`} /></PlatformPage>;
+  if (!response.success) return <PlatformPage title="Customer" breadcrumb="Customer" actions={back}><PlatformErrorState description={response.error || 'This customer could not be loaded.'} retryHref={detail(id)} /></PlatformPage>;
   const customer = response.data?.groceryPlatformCustomer;
   if (!customer) notFound();
   return <PlatformPage title={customer.name || customer.email} breadcrumb="Customer" description={customer.email}
-    actions={<Link href={`/dashboard/platform/orders?q=${encodeURIComponent(customer.email)}&filter=all`} className={platformButton('secondary', 'md')}><ClipboardList aria-hidden="true" />All orders</Link>}>
+    actions={<>{back}<Link href={`/dashboard/platform/orders?q=${encodeURIComponent(customer.email)}&filter=all`} className={platformButton('secondary', 'md')}><ClipboardList aria-hidden="true" />All orders</Link></>}>
     <PlatformSurface title="Account">
       <div className="p-4 md:p-5">
         <PlatformFacts columns={4} items={[

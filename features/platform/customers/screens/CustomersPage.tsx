@@ -21,12 +21,15 @@ import {
   PlatformToolbar,
   humanize,
   platformButton,
+  platformHref,
   queryValue,
 } from '@/features/platform/components/PlatformPrimitives';
 import { formatRelative } from '@/features/platform/lib/format';
 import { platformProjections } from '@/features/platform/lib/platformProjections';
 import { ProvisionCustomerForm } from '@/features/platform/customers/components/ProvisionCustomerForm';
 import { parsePageParam } from '@/features/platform/lib/pageParams';
+
+import { customerDirectoryLinks } from './customerDirectoryLinks';
 
 const PATH = '/dashboard/platform/customers';
 const rowGrid = 'md:grid md:grid-cols-[minmax(0,1.5fr)_8.5rem_5rem_minmax(0,1fr)_6.5rem] md:items-center md:gap-3';
@@ -46,7 +49,19 @@ export async function CustomersPage({ searchParams }: { searchParams?: Promise<P
   let loadError: string | null = null;
   // Search, filter and sort run on the server across every customer.
   try { data = await platformProjections.customers(parsePageParam(params.page), 50, q, '', filter, sort); } catch (error) { loadError = error instanceof Error ? error.message : 'Unable to load customers.'; }
-  const customers = data?.users || [];
+  const customers = Array.isArray(data?.users) ? data.users : [];
+  const page = parsePageParam(params.page);
+  const collection = data?.pagination?.collections?.users;
+  const pageHref = (target: number) => platformHref(PATH, { q, filter, sort }, { page: String(target) });
+  const { detail } = customerDirectoryLinks(params, true);
+  // Counts and rows are separate reads. A stale count must not replace a returned customer.
+  const paging = collection && Number.isSafeInteger(collection.total) && collection.total >= 0 &&
+    data?.totalCustomers === collection.total && collection.totalPages === Math.max(1, Math.ceil(collection.total / 50)) &&
+    data.pagination.page === page && data.pagination.pageSize === 50 ? collection : null;
+  const unavailable = !Array.isArray(data?.users) || (!customers.length &&
+    (!paging || (paging.total > 0 && page <= paging.totalPages)));
+  const resultCount = paging && page <= paging.totalPages && paging.total >= (page - 1) * 50 + customers.length
+    ? paging.total : undefined;
 
   return (
     <PlatformPage
@@ -65,29 +80,40 @@ export async function CustomersPage({ searchParams }: { searchParams?: Promise<P
         </PlatformDisclosure>
       ) : null}
 
-      {loadError ? <PlatformErrorState description={loadError} retryHref={PATH} /> : (
+      {loadError || unavailable ? (
+        <div className="space-y-3">
+          <PlatformErrorState description={loadError || 'Customers are unavailable.'} />
+          <a className={platformButton('secondary', 'sm')} href={pageHref(page)}>Retry</a>
+        </div>
+      ) : (
         <PlatformSurface
           icon={Users}
           title="Customer directory"
           description={filter === 'hidden' ? 'Accounts taken off the list, such as check or duplicate accounts. They can still sign in and shop; orders and payments are kept.' : 'Shopper accounts and their order activity.'}
           tabs={<PlatformTabs path={PATH} params={params} active={filter} label="Order activity" tabs={[
-            { value: 'all', label: 'All customers', count: filter === 'all' ? data?.totalCustomers : undefined },
-            { value: 'with_orders', label: 'With orders', count: filter === 'with_orders' ? data?.totalCustomers : undefined },
-            { value: 'without_orders', label: 'No orders yet', count: filter === 'without_orders' ? data?.totalCustomers : undefined },
+            { value: 'all', label: 'All customers', count: filter === 'all' ? resultCount : undefined },
+            { value: 'with_orders', label: 'With orders', count: filter === 'with_orders' ? resultCount : undefined },
+            { value: 'without_orders', label: 'No orders yet', count: filter === 'without_orders' ? resultCount : undefined },
             ...(data?.hiddenCustomers || filter === 'hidden' ? [{ value: 'hidden', label: 'Hidden', count: data?.hiddenCustomers }] : []),
           ]} />}
         >
           <PlatformToolbar
+            key={JSON.stringify([q, filter, sort])}
             path={PATH}
             search={q}
             searchPlaceholder="Name or email"
             preserve={{ filter }}
             sort={sort}
             sortOptions={[{ value: 'newest', label: 'Newest first' }, { value: 'oldest', label: 'Oldest first' }, { value: 'name', label: 'Name A–Z' }]}
-            resultCount={data?.totalCustomers ?? 0}
+            resultCount={resultCount}
             resultLabel="matching customers"
           />
-          {customers.length === 0 ? (
+          {!customers.length && paging && page > paging.totalPages ? (
+            <PlatformEmptyState icon={Users} title="This page is no longer available" description="The customer list has changed."
+              action={<Link className={platformButton('secondary', 'sm')} href={pageHref(paging.totalPages)}>Go to page {paging.totalPages}</Link>} />
+          ) : customers.length === 0 && !q && filter === 'all' && data?.hiddenCustomers ? (
+            <PlatformEmptyState icon={Users} title="No visible customers" description="Hidden accounts are not listed here." />
+          ) : customers.length === 0 ? (
             <PlatformEmptyState icon={Users} title={filter === 'hidden' && !q ? 'No hidden customers' : q || filter !== 'all' ? 'No matching customers' : 'No customers yet'} description={q || filter !== 'all' ? 'Clear the search or choose All customers.' : 'Provision the first customer account above.'} />
           ) : (
             <>
@@ -121,7 +147,7 @@ export async function CustomersPage({ searchParams }: { searchParams?: Promise<P
                       ]} />
                       <div className="flex flex-wrap gap-2">
                         <Link href={`/dashboard/platform/orders?q=${encodeURIComponent(customer.email)}&filter=all`} className={platformButton('secondary', 'sm')}><ClipboardList aria-hidden="true" />Find orders</Link>
-                        <Link href={`/dashboard/platform/customers/${customer.id}`} className={platformButton('ghost', 'sm')}><ExternalLink aria-hidden="true" />View customer</Link>
+                        <Link href={detail(customer.id)} className={platformButton('ghost', 'sm')}><ExternalLink aria-hidden="true" />View customer</Link>
                         <TaskButton variant="ghost" size="sm" label={customer.hidden ? 'Show in customer list' : 'Hide from customer list'} successLabel={customer.hidden ? 'Back in the list' : 'Hidden'} onRun={setCustomerHiddenTask.bind(null, customer.id, !customer.hidden)} />
                       </div>
                     </div>
@@ -130,7 +156,7 @@ export async function CustomersPage({ searchParams }: { searchParams?: Promise<P
               </PlatformList>
             </>
           )}
-          <PlatformPageLinks pagination={data?.pagination} path={PATH} searchParams={params} />
+          {resultCount !== undefined ? <PlatformPageLinks pagination={data?.pagination} path={PATH} searchParams={{ q: q || undefined, filter, sort }} /> : null}
         </PlatformSurface>
       )}
     </PlatformPage>
