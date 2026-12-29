@@ -5,6 +5,8 @@ import { keystoneClient } from '@/features/platform/lib/platformClient';
 import { ProductForm, type EditableProduct } from '../components/ProductForm';
 import { loadProductFormOptions, PRODUCT_FIELDS } from '../lib/productData';
 
+import { productListContext } from './productListContext';
+
 const PATH = '/dashboard/platform/products';
 
 /** Edit one product's catalog identity, placement, price and unit. */
@@ -15,13 +17,15 @@ export async function ProductItemPage({ params, searchParams }: { params: Promis
     keystoneClient<any>(`query($id:ID!){ product(where:{id:$id}){ ${PRODUCT_FIELDS} } }`, { id }, { cache: 'no-store' }),
     loadProductFormOptions().catch((error: unknown) => error instanceof Error ? error : new Error('Options could not be loaded.')),
   ]);
-  const retryHref = `${PATH}/${encodeURIComponent(id)}`;
-  if (!response.success) return <PlatformPage title="Product" breadcrumb="Product"><PlatformErrorState description={response.error || 'This product could not be loaded.'} retryHref={retryHref} /></PlatformPage>;
+  const context = productListContext(query);
+  const back = <PlatformLinkButton href={PATH + context} icon={ArrowLeft}>{context ? 'Back to products' : 'All products'}</PlatformLinkButton>;
+  const retryHref = `${PATH}/${encodeURIComponent(id)}${context}`;
+  if (!response.success) return <PlatformPage title="Product" breadcrumb="Product" actions={back}><PlatformErrorState description={response.error || 'This product could not be loaded.'} retryHref={retryHref} /></PlatformPage>;
   const product = response.data?.product as (EditableProduct & { informationSource?: string | null; variantLabel?: string | null }) | null;
   if (!product) notFound();
   return (
     <PlatformPage title={product.title} breadcrumb="Product" description={product.sku ? `SKU ${product.sku}` : undefined}
-      actions={<PlatformLinkButton href={PATH} icon={ArrowLeft}>All products</PlatformLinkButton>}>
+      actions={back}>
       {query.created ? <PlatformFeedback tone="success">Product created as a draft. Set its status to Published when it is ready for the shop.</PlatformFeedback> : null}
       {options instanceof Error ? <PlatformErrorState description={options.message} retryHref={retryHref} /> : (
         <PlatformSurface icon={Package} title="Product details">

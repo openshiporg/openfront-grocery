@@ -15,12 +15,16 @@ import {
   PlatformSurface,
   PlatformTabs,
   PlatformToolbar,
+  platformButton,
+  platformHref,
   queryValue,
 } from '@/features/platform/components/PlatformPrimitives';
 import { formatMoney } from '@/features/platform/lib/format';
 import { keystoneClient } from '@/features/platform/lib/platformClient';
 import { parsePageParam } from '@/features/platform/lib/pageParams';
 import { platformProjections } from '@/features/platform/lib/platformProjections';
+
+import { productListContext } from './productListContext';
 
 const PATH = '/dashboard/platform/products';
 const PAGE_SIZE = 50;
@@ -50,12 +54,23 @@ export async function ProductsPage({ searchParams }: { searchParams?: Promise<Pl
   ]);
   const currencyCode = merchandising?.currencyCode || 'USD';
   const data = response.success ? response.data : null;
-  const products: any[] = data?.products || [];
-  const total = Number(data?.total || 0);
+  const products: any[] = Array.isArray(data?.products) ? data.products : [];
+  const total = data?.total;
+  const counted = Number.isSafeInteger(total) && total >= 0;
+  const totalPages = counted ? Math.max(1, Math.ceil(total / PAGE_SIZE)) : 1;
+  const stale = !products.length && counted && page > totalPages;
+  const showCount = counted && !stale && total >= (page - 1) * PAGE_SIZE + products.length;
+  const pageHref = (target: number) => platformHref(PATH, { q, filter, sort }, { page: String(target) });
+  const context = productListContext(params);
 
   return (
     <PlatformPage title="Products" description="Create products, set prices and units, and publish them to the shop." actions={<PlatformLinkButton href={`${PATH}/create`} icon={Plus}>New product</PlatformLinkButton>}>
-      {!data ? <PlatformErrorState description={response.error || 'Products could not be loaded.'} retryHref={PATH} /> : (
+      {!Array.isArray(data?.products) || (!products.length && !stale && total !== 0) ? (
+        <div className="space-y-3">
+          <PlatformErrorState description={response.error || 'Products could not be loaded.'} />
+          <a className={platformButton('secondary', 'sm')} href={pageHref(page)}>Retry</a>
+        </div>
+      ) : (
         <PlatformSurface icon={Package} title="Catalog" description="Open a product to edit it."
           tabs={<PlatformTabs path={PATH} params={params} active={filter} label="Product status" tabs={[
             { value: 'all', label: 'All', count: data.all },
@@ -63,9 +78,12 @@ export async function ProductsPage({ searchParams }: { searchParams?: Promise<Pl
             { value: 'published', label: 'Published', count: data.published },
             { value: 'archived', label: 'Archived', count: data.archived },
           ]} />}>
-          <PlatformToolbar path={PATH} search={q} searchPlaceholder="Name, SKU or handle" preserve={{ filter }} sort={sort}
-            sortOptions={[{ value: 'updated', label: 'Recently updated' }, { value: 'title', label: 'Name A–Z' }]} resultCount={total} />
-          {products.length === 0 ? (
+          <PlatformToolbar key={JSON.stringify([q, filter, sort])} path={PATH} search={q} searchPlaceholder="Name, SKU or handle" preserve={{ filter }} sort={sort}
+            sortOptions={[{ value: 'updated', label: 'Recently updated' }, { value: 'title', label: 'Name A–Z' }]} resultCount={showCount ? total : undefined} />
+          {stale ? (
+            <PlatformEmptyState icon={Package} title="This page is no longer available" description="The product list has changed."
+              action={<PlatformLinkButton href={pageHref(totalPages)}>Go to page {totalPages}</PlatformLinkButton>} />
+          ) : products.length === 0 ? (
             <PlatformEmptyState icon={Package} title={q || filter !== 'all' ? 'No matching products' : 'No products yet'} description={q || filter !== 'all' ? 'Reset the filters or search for something else.' : 'Create a product or import a catalog from Merchandising.'}
               action={<Link href={`${PATH}/create`} className="text-sm font-medium underline underline-offset-4">New product</Link>} />
           ) : (
@@ -73,7 +91,7 @@ export async function ProductsPage({ searchParams }: { searchParams?: Promise<Pl
               <PlatformListHeader static className={rowGrid}><span>Product</span><span>Department</span><span>Status</span><span className="text-right">Price</span><span className="text-right">Updated</span></PlatformListHeader>
               <PlatformList>
                 {products.map((product) => (
-                  <Link key={product.id} href={`${PATH}/${encodeURIComponent(product.id)}`} className={`grid gap-1 px-4 py-3 transition-colors hover:bg-muted/40 md:px-5 ${rowGrid}`}>
+                  <Link key={product.id} href={`${PATH}/${encodeURIComponent(product.id)}${context}`} className={`grid gap-1 px-4 py-3 transition-colors hover:bg-muted/40 md:px-5 ${rowGrid}`}>
                     <span className="min-w-0"><span className="block truncate text-sm font-medium">{product.title}</span><span className="block truncate font-mono text-xs text-muted-foreground">{product.sku || 'No SKU'}</span></span>
                     <span className="truncate text-sm text-muted-foreground"><PlatformCellLabel>Department</PlatformCellLabel>{product.departmentRef?.name || 'No department'}</span>
                     <span><PlatformCellLabel>Status</PlatformCellLabel><PlatformStatusBadge status={product.status === 'published' ? 'active' : product.status === 'archived' ? 'inactive' : 'pending'} label={product.status === 'published' ? 'Published' : product.status === 'archived' ? 'Archived' : 'Draft'} /></span>
@@ -84,7 +102,7 @@ export async function ProductsPage({ searchParams }: { searchParams?: Promise<Pl
               </PlatformList>
             </>
           )}
-          <PlatformPageLinks pagination={{ page, pageSize: PAGE_SIZE, collections: { products: { total, totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)) } } }} path={PATH} searchParams={params} />
+          {showCount ? <PlatformPageLinks pagination={{ page, pageSize: PAGE_SIZE, collections: { products: { total, totalPages } } }} path={PATH} searchParams={params} /> : null}
         </PlatformSurface>
       )}
     </PlatformPage>
