@@ -121,7 +121,11 @@ export default function PickupOperationsClient({ slots, clock, parkingSpots, occ
         className={visibleWaiting.length ? 'border-amber-500/40 ring-1 ring-amber-500/15' : ''}
       >
         {visibleWaiting.length === 0 ? (
-          <PlatformEmptyState compact icon={Car} title="No one is waiting" description={search ? 'No curbside arrivals match the search.' : 'Checked-in customers appear here with their spot and vehicle.'} />
+          waitingTotal > 0 ? (
+            <PlatformEmptyState compact icon={Car} title="Curbside arrivals not shown" description="Matching arrivals were counted, but none are shown on this page." />
+          ) : (
+            <PlatformEmptyState compact icon={Car} title="No one is waiting" description={search ? 'No curbside arrivals match the search.' : 'Checked-in customers appear here with their spot and vehicle.'} />
+          )
         ) : (
           <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 md:p-5 2xl:grid-cols-3">
             {visibleWaiting.map((order) => {
@@ -165,7 +169,11 @@ export default function PickupOperationsClient({ slots, clock, parkingSpots, occ
 
       <PlatformSurface icon={ShoppingBasket} title="Staged for pickup" count={readyTotal} description="Packed pickup orders marked ready, oldest first. Customers can check in, or collect at the counter.">
         {visibleReady.length === 0 ? (
-          <PlatformEmptyState compact icon={ShoppingBasket} title="Nothing staged" description={search ? 'No ready pickup orders match the search.' : 'Orders appear here once Pick & pack marks them ready for pickup.'} />
+          readyTotal > 0 ? (
+            <PlatformEmptyState compact icon={ShoppingBasket} title="Staged orders not shown" description="Matching orders were counted, but none are shown on this page." />
+          ) : (
+            <PlatformEmptyState compact icon={ShoppingBasket} title="Nothing staged" description={search ? 'No ready pickup orders match the search.' : 'Orders appear here once Pick & pack marks them ready for pickup.'} />
+          )
         ) : (
           <div className="divide-y">
             {visibleReady.map((order) => {
@@ -217,7 +225,11 @@ export default function PickupOperationsClient({ slots, clock, parkingSpots, occ
             </label>
           </div>}>
           {visibleSlots.length === 0 ? (
-            <PlatformEmptyState compact icon={Clock} title="No slots match" description="Change the slot filter or search." />
+            slotTotal > 0 ? (
+              <PlatformEmptyState compact icon={Clock} title="Pickup slots not shown" description="Matching slots were counted, but none are shown on this page." />
+            ) : (
+              <PlatformEmptyState compact icon={Clock} title="No slots match" description="Change the slot filter or search." />
+            )
           ) : (
             <div className="max-h-[36rem] divide-y overflow-y-auto">
               {visibleSlots.map((slot) => {

@@ -1,6 +1,7 @@
+import Link from 'next/link';
 import { PlatformWorkflowNav } from '@/features/platform/components/PlatformWorkflowNav';
-import { PlatformPageLinks } from '@/features/platform/components/PlatformPageLinks';
-import { PlatformErrorState, PlatformMetricGrid, PlatformPage, PlatformToolbar, queryValue } from '@/features/platform/components/PlatformPrimitives';
+import { PlatformPageLinks, type PlatformPagination } from '@/features/platform/components/PlatformPageLinks';
+import { PlatformErrorState, PlatformMetricGrid, PlatformPage, PlatformToolbar, platformButton, platformHref, queryValue } from '@/features/platform/components/PlatformPrimitives';
 import PickupOperationsClient from '@/features/platform/pickup/components/PickupOperationsClient';
 import { parsePageParam } from '@/features/platform/lib/pageParams';
 import { platformProjections } from '@/features/platform/lib/platformProjections';
@@ -8,6 +9,29 @@ import { storeClock } from '@/features/platform/lib/format';
 import { getStore } from '@/features/storefront/lib/data/store';
 
 const PATH = '/dashboard/platform/pickup';
+
+function queuePager(pagination: PlatformPagination, pageParam: 'arrivalPage' | 'stagedPage' | 'slotPage',
+  collection: string, rows: number, params: Record<string, string | string[] | undefined>) {
+  const { page } = pagination;
+  const counts = pagination.collections[collection];
+  // Rows and counts are read separately. Keep any returned rows, even past the reported end.
+  if (counts && page > counts.totalPages && rows) return null;
+  if (counts && !rows && (counts.total > 0 || page > counts.totalPages)) {
+    const { q, slots, slotSort, arrivalPage, stagedPage, slotPage } = params;
+    const href = platformHref(PATH, { q, slots, slotSort, arrivalPage, stagedPage, slotPage }, { [pageParam]: '1' });
+    return (
+      <div className="flex items-center gap-3 border-t px-4 py-3 text-sm">
+        {counts.total === 0 ? <span>0 matching</span> : null}
+        {page === 1 ? (
+          <a href={href} className={platformButton('secondary', 'sm')}>Reload page</a>
+        ) : (
+          <Link href={href} scroll={false} className={platformButton('secondary', 'sm')}>Go to page 1</Link>
+        )}
+      </div>
+    );
+  }
+  return <PlatformPageLinks pagination={pagination} path={PATH} searchParams={params} pageParam={pageParam} />;
+}
 
 export async function PickupPage({searchParams}: {searchParams?: Promise<Record<string,string|string[]|undefined>> | Record<string,string|string[]|undefined>} = {}) {
   const params = searchParams ? await searchParams : {};
@@ -57,9 +81,9 @@ export async function PickupPage({searchParams}: {searchParams?: Promise<Record<
           slotView={data.slotView}
           slotSort={data.slotSort}
           params={params}
-          arrivalPager={<PlatformPageLinks pagination={data.pagination} path={PATH} searchParams={params} pageParam="arrivalPage" />}
-          stagedPager={<PlatformPageLinks pagination={data.stagedPagination} path={PATH} searchParams={params} pageParam="stagedPage" />}
-          slotPager={<PlatformPageLinks pagination={data.slotPagination} path={PATH} searchParams={params} pageParam="slotPage" />}
+          arrivalPager={queuePager(data.pagination, 'arrivalPage', 'arrivals', data.arrivals.length, params)}
+          stagedPager={queuePager(data.stagedPagination, 'stagedPage', 'staged', data.stagedOrders.length, params)}
+          slotPager={queuePager(data.slotPagination, 'slotPage', 'pickupSlots', data.pickupSlots.length, params)}
         />
       </>}
     </PlatformPage>
