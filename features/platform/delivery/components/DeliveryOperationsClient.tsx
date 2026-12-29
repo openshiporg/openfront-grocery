@@ -187,7 +187,9 @@ export default function DeliveryOperationsClient({ slots, routes, readyOrders, d
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <PlatformSurface icon={Route} title="Build a route" count={readyTotal} description="Packed delivery orders grouped by day and booked window. Select orders, pick a driver, and create one route per group.">
           {groupedReadyOrders.length === 0 ? (
-            <PlatformEmptyState compact icon={Truck} title="Nothing to route" description={search ? 'No packed delivery orders match the search.' : 'Packed delivery orders appear here once Pick & pack marks them packed.'} />
+            <PlatformEmptyState compact icon={Truck}
+              title={readyTotal !== 0 ? 'Orders not shown on this page' : search ? 'No matching ready orders' : 'No orders ready to route'}
+              description={readyTotal !== 0 ? 'Other pages may have ready orders.' : search ? 'No packed delivery orders match the search.' : 'Packed delivery orders appear here once Pick & pack marks them packed.'} />
           ) : (
             <div className="space-y-4 p-4 md:p-5">
               <div className="flex flex-wrap gap-1.5" role="group" aria-label="Delivery window groups">
@@ -258,7 +260,9 @@ export default function DeliveryOperationsClient({ slots, routes, readyOrders, d
             </label>
           </div>}>
           {slots.length === 0 ? (
-            <PlatformEmptyState compact icon={CalendarClock} title="No slots match" description="Change the slot filter or search." />
+            <PlatformEmptyState compact icon={CalendarClock}
+              title={slotTotal !== 0 ? 'Slots not shown on this page' : 'No slots match'}
+              description={slotTotal !== 0 ? 'Other pages may have matching slots.' : 'Change the slot filter or search.'} />
           ) : (
             <div className="max-h-[36rem] divide-y overflow-y-auto">
               {slots.map((slot) => {
@@ -320,8 +324,8 @@ export default function DeliveryOperationsClient({ slots, routes, readyOrders, d
         {routes.length === 0 ? (
           <PlatformEmptyState
             icon={Route}
-            title={routeViewCounts.all === 0 ? 'No routes yet' : search ? 'No routes match' : routeView === 'open' ? 'No open routes' : 'No routes in this state'}
-            description={routeViewCounts.all === 0 ? 'Create a route from packed orders above to start dispatch.' : search ? 'No delivery routes match the current search.' : routeView === 'open' ? 'Every route is completed. Build a new route from packed orders above.' : 'Choose another status to see more routes.'}
+            title={routeViewCounts[routeView] !== 0 ? 'Routes not shown on this page' : search ? 'No routes match' : routeView === 'all' ? 'No routes yet' : routeView === 'open' ? 'No open routes' : 'No routes in this state'}
+            description={routeViewCounts[routeView] !== 0 ? 'Other pages may have matching routes.' : search ? 'No delivery routes match the current search.' : routeView === 'all' ? 'Create a route from packed orders above to start dispatch.' : 'Choose another status to see more routes.'}
             action={routeViewCounts.all && routeView !== 'all' ? <Link href={platformHref(PATH, params, { routes: 'all', routePage: null })} className={platformButton('secondary', 'sm')}>Show all routes</Link> : undefined}
           />
         ) : (
