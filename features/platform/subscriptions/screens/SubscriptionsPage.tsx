@@ -101,6 +101,9 @@ export async function SubscriptionsPage({searchParams}:{searchParams?:Promise<Pl
   const visibleRuns = runs;
   const visibleSchedules = subscriptions;
   const collections = data?.pagination?.collections || {};
+  // Both lists share a page number, but their filtered totals and tab counts are separate reads.
+  const noResults = collections.runs?.total === 0 && runCounts[data?.outcome ?? outcome] === 0;
+  const noBaskets = collections.subscriptions?.total === 0 && scheduleCounts[data?.schedule ?? scheduleView] === 0;
   const filtered = Boolean(q || outcome !== 'waiting' || scheduleView !== 'active');
 
   return <PlatformPage
@@ -145,8 +148,8 @@ export async function SubscriptionsPage({searchParams}:{searchParams?:Promise<Pl
             <PlatformEmptyState
               compact
               icon={History}
-              title={(runCounts.all ?? 0) === 0 && !q ? 'No results yet' : outcome === 'waiting' && !q ? 'Nothing is waiting or blocked' : 'No matching results'}
-              description={(runCounts.all ?? 0) === 0 && !q ? 'Prepare due baskets to record the first results. Each one links to its order or says why no order was created.' : outcome === 'waiting' && !q ? 'Every due basket either created an order or was closed.' : 'Change the tab or clear the search.'}
+              title={!noResults ? 'No results shown on this page' : (runCounts.all ?? 0) === 0 && !q ? 'No results yet' : outcome === 'waiting' && !q ? 'Nothing is waiting or blocked' : 'No matching results'}
+              description={!noResults ? 'Results and baskets share the same page number.' : (runCounts.all ?? 0) === 0 && !q ? 'Prepare due baskets to record the first results. Each one links to its order or says why no order was created.' : outcome === 'waiting' && !q ? 'Every due basket either created an order or was closed.' : 'Change the tab or clear the search.'}
               action={filtered && (runCounts.all ?? 0) ? <Link href={platformHref(PATH, {}, { outcome: 'all' })} className={platformButton('secondary', 'sm')}>Show all results</Link> : undefined}
             />
           ) : (
@@ -195,8 +198,8 @@ export async function SubscriptionsPage({searchParams}:{searchParams?:Promise<Pl
             <PlatformEmptyState
               compact
               icon={CalendarSync}
-              title={(scheduleCounts.all ?? 0) === 0 && !q ? 'No recurring baskets yet' : 'No matching baskets'}
-              description={(scheduleCounts.all ?? 0) === 0 && !q ? 'Customers create recurring baskets from their account. They appear here with the next delivery and frequency.' : 'Change the status tab or clear the search.'}
+              title={!noBaskets ? 'No baskets shown on this page' : (scheduleCounts.all ?? 0) === 0 && !q ? 'No recurring baskets yet' : 'No matching baskets'}
+              description={!noBaskets ? 'Baskets and results share the same page number.' : (scheduleCounts.all ?? 0) === 0 && !q ? 'Customers create recurring baskets from their account. They appear here with the next delivery and frequency.' : 'Change the status tab or clear the search.'}
             />
           ) : scheduleView === 'active' ? (
             <div>
