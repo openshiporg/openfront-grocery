@@ -122,6 +122,16 @@ export async function SubscriptionsPage({searchParams}:{searchParams?:Promise<Pl
   const visibleRuns = runs;
   const visibleSchedules = subscriptions;
   const collections = data?.pagination?.collections || {};
+  // Only a nonempty page proves the preceding rows exist for that list.
+  const pageSize = data?.pagination?.pageSize;
+  const coversRows = (total: number, length: number) =>
+    Number.isSafeInteger(total) && total >= 0 && (!length || page === 1
+      ? total >= length
+      : Number.isSafeInteger(pageSize) && pageSize > 0 && total >= (page - 1) * pageSize + length);
+  const runTotal = collections.runs?.total;
+  const basketTotal = collections.subscriptions?.total;
+  const matching = coversRows(runTotal, runs.length) && coversRows(basketTotal, subscriptions.length)
+    && Number.isSafeInteger(runTotal + basketTotal) ? runTotal + basketTotal : undefined;
   // Both lists share a page number, but their filtered totals and tab counts are separate reads.
   const noResults = collections.runs?.total === 0 && runCounts[data?.outcome ?? outcome] === 0;
   const noBaskets = collections.subscriptions?.total === 0 && scheduleCounts[data?.schedule ?? scheduleView] === 0;
@@ -153,7 +163,7 @@ export async function SubscriptionsPage({searchParams}:{searchParams?:Promise<Pl
           search={q}
           searchPlaceholder="Customer email or product"
           preserve={{ outcome, schedule: scheduleView }}
-          resultCount={(collections.runs?.total ?? runs.length) + (collections.subscriptions?.total ?? subscriptions.length)}
+          resultCount={matching}
           resultLabel="matching"
         />
       </div>
