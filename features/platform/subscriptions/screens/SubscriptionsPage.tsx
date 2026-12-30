@@ -75,6 +75,26 @@ function requestTime() {
   return Date.now();
 }
 
+function recurringRetryHref(params: PlatformSearchParams, search: string) {
+  // The overview trims before slicing. Preserve the exact effective predicate on re-entry.
+  const q = search.slice(0, 100);
+  if (new URLSearchParams({ q }).get('q')?.trim() !== q) return undefined;
+
+  const outcome = queryValue(params, 'outcome');
+  const schedule = queryValue(params, 'schedule');
+  // The overview looks up views on plain objects. Inherited keys aren't ordinary defaults.
+  if ([outcome, schedule].some(key => Object.prototype.hasOwnProperty.call(Object.prototype, key))) return undefined;
+
+  const rawPage = queryValue(params, 'page').trim();
+  const page = parsePageParam(rawPage);
+  return platformHref(PATH, {}, {
+    q,
+    outcome: ['waiting', 'ordered', 'closed', 'all'].includes(outcome) ? outcome : undefined,
+    schedule: ['active', 'paused', 'cancelled', 'all'].includes(schedule) ? schedule : undefined,
+    page: page > 1 || /^0{0,5}1$/.test(rawPage) ? String(page) : undefined,
+  });
+}
+
 export async function SubscriptionsPage({searchParams}:{searchParams?:Promise<PlatformSearchParams>|PlatformSearchParams}={}) {
   const params = searchParams ? await searchParams : {};
   const page = parsePageParam(params.page);
@@ -92,6 +112,7 @@ export async function SubscriptionsPage({searchParams}:{searchParams?:Promise<Pl
   const canManageLoyalty = role?.canManageUsers === true;
   const data=result.success?result.data.groceryRecurringOverview:null;
   const error=result.success?undefined:result.error;
+  const retryHref = error ? recurringRetryHref(params, q) : undefined;
   const subscriptions: Schedule[] = data?.subscriptions || [];
   const runs: Run[] = data?.runs || [];
   const program = data?.program;
@@ -112,7 +133,12 @@ export async function SubscriptionsPage({searchParams}:{searchParams?:Promise<Pl
     description="Recurring baskets, their results and rewards."
     actions={canManageOrders ? <RunDueSubscriptionsButton /> : null}
   >
-    {error ? <PlatformErrorState description={error} retryHref={PATH} /> : null}
+    {error ? (
+      <PlatformErrorState
+        description={retryHref ? error : 'This view can’t be retried exactly. Change the search or filters and try again.'}
+        retryHref={retryHref}
+      />
+    ) : null}
     {data ? <>
       <PlatformMetricGrid metrics={[
         { label: 'Active schedules', value: scheduleCounts.active ?? 0, note: `${scheduleCounts.paused ?? 0} paused · ${scheduleCounts.all ?? 0} in total`, href: platformHref(PATH, params, { schedule: 'active' }) },
