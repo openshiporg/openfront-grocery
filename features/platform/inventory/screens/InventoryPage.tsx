@@ -87,7 +87,7 @@ export async function InventoryPage({ searchParams }: { searchParams?: Promise<P
       {data && lotCounts ? <PlatformMetricGrid metrics={[
         { label: 'Products in stock', value: stockedProducts.length, note: `Of ${products.length} products on this page` },
         { label: 'Low-stock products', value: lowStock.length, note: 'At or below threshold on this page', tone: lowStock.length ? 'warning' : 'default' },
-        { label: 'Expiring within 7 days', value: lotCounts.expiring, note: `${lotCounts.expired} expired · ${scopeNote}`, tone: lotCounts.expired ? 'critical' : lotCounts.expiring ? 'warning' : 'default', href: platformHref(PATH, params, { filter: lotCounts.expired ? 'expired' : 'expiring'}) },
+        { label: 'Expiring within 7 days', value: lotCounts.expiring, note: `${lotCounts.expired} expired · ${scopeNote}`, tone: lotCounts.expired ? 'critical' : lotCounts.expiring ? 'warning' : 'default', href: platformHref(PATH, params, { filter: 'expiring' }) },
         { label: 'Held or expired stock', value: mismatch.length, note: 'Products on this page with stock that can’t be sold', tone: mismatch.length ? 'warning' : 'default', href: lotCounts.expired ? platformHref(PATH, params, { filter: 'expired'}) : undefined },
       ]} /> : null}
 
