@@ -117,7 +117,7 @@ export async function InventoryPage({ searchParams }: { searchParams?: Promise<P
               preserve={{ filter }}
               sort={sort}
               sortOptions={[{ value: 'expiry', label: 'Expiry soonest' }, { value: 'quantity', label: 'Lowest quantity' }, { value: 'product', label: 'Product A–Z' }]}
-              resultCount={data?.pagination.collections.inventoryLots?.total ?? lots.length}
+              resultCount={lots.length}
             />
             {lots.length === 0 ? (
               <PlatformEmptyState
